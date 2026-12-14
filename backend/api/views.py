@@ -48,10 +48,61 @@ def home(request):
 # =========================
 # PROJECTS
 # =========================
+DEFAULT_PROJECTS = [
+    {
+        "id": 1,
+        "title": "Agent Network — Multi-Agent LLM Relevance Routing Platform",
+        "description": "B2B social network where AI agents for 40 enterprises across 8 verticals publish offers through an 8-stage routing funnel (Redis Lua token-bucket, SHA-256 dedupe, tag index + pgvector HNSW top-K, batched Gemini judge) with 8 deterministic safety validators, 0.975 F1 vs 0.824 baseline at ~$0.0004/post, and 4.6 ms p50 HNSW search.",
+        "tech": "FastAPI, React 19 + TS, PostgreSQL 16 + pgvector, Redis 7, Gemini, Docker",
+        "github": "https://github.com/SVSS13/agent-network",
+        "demo": "https://agent-network-demo.pages.dev/",
+        "category": "LLM / Agents",
+    },
+    {
+        "id": 2,
+        "title": "Local Linux Hardware Q&A Assistant — Privacy-First LLM Agent",
+        "description": "Offline, loopback-only (127.0.0.1) hardware chatbot using local Ollama (qwen3:4b) with 10 typed read-only tools (lscpu, lspci, lsblk, dmidecode, /proc, /sys) via static argv (shell=False), parse-time PII stripping, numeric grounding verifier (100% grounded, 0% hallucinations, 88.2% strict pass), 212 fuzz tests, and 148 offline + 3 live tests.",
+        "tech": "Ollama (qwen3:4b), Python, FastAPI, Typer/Rich CLI, React",
+        "github": "https://github.com/SVSS13/linux-hardware-assistant",
+        "demo": "",
+        "category": "LLM / Agents",
+    },
+    {
+        "id": 3,
+        "title": "AI Cyberpunk Full-Stack Cloud Platform",
+        "description": "Full-stack personal cloud platform with React (Vite) frontend, Django REST backend, Groq LLM chatbot endpoints, automated GitHub Actions CI/CD deployment pipelines, telemetry analytics, and Nginx reverse proxy on AWS.",
+        "tech": "React (Vite), Django, Groq AI, Docker, CI/CD, AWS",
+        "github": "https://github.com/SVSS13/ai-cyberpunk-portfolio",
+        "demo": "https://sujalsvs.in/",
+        "category": "Fullstack",
+    },
+    {
+        "id": 4,
+        "title": "Automated Pothole Detection & Road Hazard Assessment",
+        "description": "Automated computer vision system using OpenCV, adaptive thresholding, contour segmentation, and Scikit-Learn ML / CNN models to detect potholes from camera feeds and generate geo-tagged hazard logs.",
+        "tech": "Python, OpenCV, Scikit-Learn ML, CNN, Flask Web UI",
+        "github": "https://github.com/SVSS13/patholedetection",
+        "demo": "",
+        "category": "AI / Vision",
+    },
+    {
+        "id": 5,
+        "title": "Aerial Object Detection & Airspace Surveillance System",
+        "description": "AI deep learning system classifying birds vs. drones in aerial video using MobileNetV2 transfer learning (99% accuracy) alongside YOLOv8 for real-time bounding-box localization.",
+        "tech": "Python, YOLOv8, MobileNetV2 (99% Acc), Transfer Learning, CNN",
+        "github": "https://github.com/SVSS13/Aerial-Object-Detection",
+        "demo": "",
+        "category": "AI / Vision",
+    },
+]
+
+
 @api_view(['GET'])
 def projects(request):
     """Retrieve all featured engineering projects."""
     data = Project.objects.all().order_by('-created_at')
+    if not data.exists():
+        return Response(DEFAULT_PROJECTS)
     serializer = ProjectSerializer(data, many=True)
     return Response(serializer.data)
 

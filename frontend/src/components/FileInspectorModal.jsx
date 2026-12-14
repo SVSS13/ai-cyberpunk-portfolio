@@ -431,6 +431,43 @@ export default function FileInspectorModal() {
                 </a>
               )}
 
+              {activeFile?.liveUrl && (
+                <a
+                  href={activeFile.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-primary"
+                  style={{
+                    fontSize: '0.72rem',
+                    padding: '4px 12px',
+                    borderRadius: 8,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 5,
+                    textDecoration: 'none',
+                  }}
+                >
+                  <FaExternalLinkAlt /> Live Demo ↗
+                </a>
+              )}
+
+              {activeFile?.localOnly && (
+                <span
+                  style={{
+                    fontSize: '0.68rem',
+                    fontWeight: 700,
+                    padding: '4px 10px',
+                    borderRadius: 8,
+                    background: 'rgba(56, 189, 248, 0.14)',
+                    border: '1px solid rgba(56, 189, 248, 0.4)',
+                    color: '#7dd3fc',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  🔒 Local-Only
+                </span>
+              )}
+
               {activeFile?.github && (
                 <a
                   href={activeFile.github}
@@ -604,7 +641,46 @@ export default function FileInspectorModal() {
 
                 {/* Tab content viewer */}
                 <div style={{ flex: 1, padding: '24px', fontSize: '0.88rem', lineHeight: 1.7, color: 'var(--text-secondary)' }}>
-                  {currentTab?.language === 'markdown' ? (
+                  {currentTab?.language === 'gallery' && currentTab?.images ? (
+                    <div style={{ maxWidth: '1040px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                      {currentTab.images.map((img, idx) => (
+                        <div
+                          key={img.title || idx}
+                          style={{
+                            background: 'rgba(255, 255, 255, 0.03)',
+                            border: '1px solid var(--glass-border)',
+                            borderRadius: 14,
+                            overflow: 'hidden',
+                            boxShadow: '0 10px 30px rgba(0,0,0,0.45)',
+                          }}
+                        >
+                          <div style={{ padding: '12px 16px', borderBottom: '1px solid rgba(255,255,255,0.06)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+                            <strong style={{ color: 'var(--text-primary)', fontSize: '0.92rem' }}>{img.title}</strong>
+                            <a
+                              href={img.src}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style={{ fontSize: '0.72rem', color: 'var(--sakura)', textDecoration: 'none', fontWeight: 700 }}
+                            >
+                              Open Full Size ↗
+                            </a>
+                          </div>
+                          <a href={img.src} target="_blank" rel="noopener noreferrer" style={{ display: 'block', background: '#050811' }}>
+                            <img
+                              src={img.src}
+                              alt={img.title}
+                              style={{ width: '100%', height: 'auto', display: 'block' }}
+                            />
+                          </a>
+                          {img.caption && (
+                            <p style={{ margin: 0, padding: '12px 16px', fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.6, borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+                              {img.caption}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : currentTab?.language === 'markdown' ? (
                     <div style={{ maxWidth: '900px', margin: '0 auto' }} className="markdown-prose">
                       <ReactMarkdown>{currentTab.content}</ReactMarkdown>
                     </div>

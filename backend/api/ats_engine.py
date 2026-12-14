@@ -27,17 +27,17 @@ TARGET_ROLES = {
     "software_engineer": {
         "title": "Full-Stack Software Engineer / Backend Developer",
         "weight": 0.30,
-        "keywords": ["python", "django", "fastapi", "node.js", "react.js", "vite", "javascript", "restful", "api", "docker", "git", "linux", "backend", "full-stack", "state management", "postgresql", "mysql", "microservices"]
+        "keywords": ["python", "django", "fastapi", "node.js", "react.js", "vite", "javascript", "restful", "api", "docker", "git", "linux", "backend", "full-stack", "state management", "postgresql", "mysql", "microservices", "redis"]
     },
     "cloud_observability": {
         "title": "Cloud & Observability Engineer",
         "weight": 0.30,
-        "keywords": ["aws", "cloudwatch", "logs", "metrics", "ec2", "telemetry", "anomaly detection", "pipeline", "monitoring", "jenkins", "docker", "ansible", "linux", "ci/cd", "nginx"]
+        "keywords": ["aws", "cloudwatch", "logs", "metrics", "ec2", "telemetry", "anomaly detection", "pipeline", "monitoring", "jenkins", "docker", "ansible", "linux", "ci/cd", "nginx", "redis", "cloudflare pages", "render"]
     },
     "ai_engineer": {
-        "title": "AI & Computer Vision Engineer",
+        "title": "AI, LLM Agents & Computer Vision Engineer",
         "weight": 0.25,
-        "keywords": ["opencv", "matlab", "scikit-learn", "feature extraction", "image processing", "classifiers", "ml", "anomaly detection", "ai", "model", "yolov8", "mobilenetv2", "deep learning", "cnn"]
+        "keywords": ["opencv", "scikit-learn", "ml", "anomaly detection", "ai", "yolov8", "mobilenetv2", "deep learning", "cnn", "gemini", "ollama", "pgvector", "llm", "agents", "tool calling", "vector search", "groq"]
     },
     "devops_engineer": {
         "title": "DevOps & Agile Automation Engineer",
@@ -83,8 +83,8 @@ def get_pdf_metadata():
     if not pdf_path.is_file():
         return {
             "found": False,
-            "sha256": "5e80400380ed1f30f0eb19f0f47db216fe44a2ab91944f93b3f55e356f987bc7",
-            "size_bytes": 342200,
+            "sha256": "7cac77c38fe4cfe4bbd0705dadee0adacb8f3549c288f1d4dfc8882004484ff1",
+            "size_bytes": 316674,
             "pages": 1,
             "text": _get_explicit_resume_text()
         }

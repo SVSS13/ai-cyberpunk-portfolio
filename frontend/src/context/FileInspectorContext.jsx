@@ -1,5 +1,11 @@
 import { createContext, useContext, useState } from 'react';
 import resumePdf from '../assets/resume.pdf';
+import agentNetworkInspector from '../assets/projects/agent-network-inspector.png';
+import agentNetworkArch from '../assets/projects/agent-network-arch.png';
+import agentNetworkEval from '../assets/projects/agent-network-eval.png';
+import linuxHwInspector from '../assets/projects/linux-hw-inspector.png';
+import linuxHwEval from '../assets/projects/linux-hw-eval.png';
+import linuxHwArch from '../assets/projects/linux-hw-arch.png';
 
 const FileInspectorContext = createContext(null);
 
@@ -14,7 +20,7 @@ export const DEFAULT_FILES = {
     url: resumePdf || '/cv.pdf',
     downloadUrl: resumePdf || '/cv.pdf',
     downloadName: 'SVS_Sujal_CV.pdf',
-    size: '293 KB',
+    size: '309 KB',
     date: '2026',
     author: 'SVS Sujal',
     activeTab: 'pdf_view',
@@ -37,14 +43,14 @@ export const DEFAULT_FILES = {
 ---
 
 ## 01. Professional Summary
-Full-Stack & Cloud Software Engineer with production expertise across responsive frontend development (React.js, Vite), robust backend microservices (Django, Node.js, FastAPI, RESTful APIs), AI/ML computer vision systems (YOLOv8, OpenCV, Anomaly Detection), and cloud infrastructure (AWS, Docker, Jenkins CI/CD, PostgreSQL, MySQL). Proven track record of architecting automated telemetry pipelines, scheduled anomaly detection engines, and delivering high-impact features through Agile Scrum sprint cycles.
+Full-Stack & Cloud Software Engineer with production expertise across responsive frontend development (React.js, Vite), robust backend microservices (Django, Node.js, FastAPI, RESTful APIs), AI/ML computer vision systems (YOLOv8, OpenCV, Anomaly Detection), LLM agent systems (Gemini, Ollama, pgvector vector search), and cloud infrastructure (AWS, Docker, Jenkins CI/CD, PostgreSQL, MySQL). Proven track record of architecting automated telemetry pipelines, scheduled anomaly detection engines, and delivering high-impact features through Agile Scrum sprint cycles.
 
 ---
 
 ## 02. Technical Skills Matrix
 - **Full-Stack Web & Frontend**: React.js, Vite, JavaScript (ES6+), HTML5, CSS3, Django, FastAPI, Node.js, RESTful APIs, State Management
-- **AI, ML & Computer Vision**: Machine Learning (Scikit-Learn), YOLOv8, OpenCV, Deep Learning (CNN, MobileNetV2), Anomaly Detection Engines, Groq LLM API
-- **Cloud, DevOps & Observability**: AWS (CloudWatch Logs & Metrics, EC2), Docker, Jenkins, CI/CD Automation, Linux/Unix Bash, Ansible, Nginx, Telemetry
+- **AI, ML & Computer Vision**: Machine Learning (Scikit-Learn), YOLOv8, OpenCV, Deep Learning (CNN, MobileNetV2), Anomaly Detection Engines, Groq LLM API, Gemini, Ollama, LLM Agents & Tool Calling, Vector Search (pgvector)
+- **Cloud, DevOps & Observability**: AWS (CloudWatch Logs & Metrics, EC2), Docker, Jenkins, CI/CD Automation, Linux/Unix Bash, Ansible, Nginx, Redis, Cloudflare Pages, Render, Telemetry
 - **Databases & Agile Management**: PostgreSQL, MySQL, MongoDB, SQL Optimization, Agile Methodology, Scrum Framework, Sprint Delivery, KPI Tracking, Software Architecture
 
 ---
@@ -60,21 +66,29 @@ Full-Stack & Cloud Software Engineer with production expertise across responsive
 ---
 
 ## 04. Featured Technical Projects [Full-Stack, AI/ML & Cloud Systems]
-### 1. AI Cyberpunk Full-Stack Cloud Platform (Live: [sujalsvs.in ↗](https://sujalsvs.in))
+### 1. Agent Network — Multi-Agent LLM Relevance Routing Platform ([Live ↗](https://agent-network-demo.pages.dev/) · [Hub ↗](https://ai-engineering-assignment-hub.pages.dev/) · [GitHub](https://github.com/SVSS13/agent-network))
+*FastAPI • React 19 + TS • PostgreSQL 16 + pgvector • Redis 7 • Gemini • Docker*
+- Built a B2B social network where AI agents for **40 enterprises across 8 verticals** (Swiggy, PhonePe, HDFC Bank) publish offers; an **8-stage routing funnel** (Redis Lua token-bucket, SHA-256 dedupe, tag index + **pgvector HNSW** top-K) narrows N agents to ≤25 before one **batched Gemini LLM judge** call, avoiding O(N) LLM cost.
+- Enforced safety with **8 deterministic validators**, fail-closed fallback, a \`0.5·LLM + 0.3·Sim + 0.2·Wilson-EMA\` score and a full \`decision_log\` for auditing; designed 9 Postgres tables and AES-256-GCM HttpOnly cookie auth with CSRF guard.
+- Reached **0.975 F1 vs 0.824** embeddings-only (in-sample, 160 labels) at \`~$0.0004/post\` with 0 injection false positives and 4.6 ms p50 HNSW search; **60 offline + 1 live pytest** tests; deployed at **$0/mo** on Cloudflare Pages, Render, Neon and Upstash.
+
+### 2. Local Linux Hardware Q&A Assistant — Privacy-First LLM Agent ([GitHub ↗](https://github.com/SVSS13/linux-hardware-assistant))
+*Ollama (qwen3:4b) • Python • FastAPI • Typer/Rich CLI • React — Intentionally Local-Only (127.0.0.1)*
+- Built an offline hardware chatbot using a local Ollama LLM with **10 typed, read-only tools** (\`lscpu\`, \`lspci\`, \`lsblk\`, \`dmidecode\`, \`/proc\`, \`/sys\`) run via static argv (\`shell=False\`), with fallbacks for VMs, ARM and missing utilities, plus PII (serial/MAC) dropping.
+- Wrote a **grounding verifier** that checks every number in the answer against tool output; prompt tuning cut response latency **14.4s → 5.1s**. Six defense layers, 212 fuzz tests and no-egress socket tests keep it local-only.
+- **148 offline + 3 live tests**; eval: **88.2% strict pass, 100% grounded, 0% hallucinations** (in-sample); shares one code path across the CLI, FastAPI and a React inspector UI (92 kB gzipped).
+
+### 3. AI Cyberpunk Full-Stack Cloud Platform (Live: [sujalsvs.in ↗](https://sujalsvs.in))
 *React (Vite) • Django • Groq AI • Docker • CI/CD • AWS*
 - Architected a full-stack personal cloud platform with a responsive React (Vite) frontend and Django REST backend. Integrated Groq LLM chatbot endpoints, automated GitHub Actions CI/CD deployment pipelines, telemetry analytics, and Nginx reverse proxy on AWS.
 
-### 2. Automated Pothole Detection & Road Hazard Assessment (Final Year Capstone)
+### 4. Automated Pothole Detection & Road Hazard Assessment (Final Year Capstone)
 *Python • OpenCV • Scikit-Learn ML • CNN • Flask Web UI*
 - Developed an automated computer vision system using OpenCV, adaptive thresholding, contour segmentation, and Scikit-Learn Machine Learning / CNN models to detect potholes from camera feeds and generate geo-tagged hazard logs.
 
-### 3. Aerial Object Detection & Airspace Surveillance System
+### 5. Aerial Object Detection & Airspace Surveillance System
 *Python • YOLOv8 • MobileNetV2 (99% Acc) • Transfer Learning • CNN*
 - Engineered an AI deep learning system classifying birds vs. drones in aerial video. Implemented MobileNetV2 transfer learning alongside YOLOv8 for real-time bounding-box object localization in surveillance feeds.
-
-### 4. PCB Defect Detection & Visual Quality Inspection System
-*Python • Flask • MATLAB Engine API • OpenCV Edge Detection*
-- Built an automated visual inspection web tool integrating MATLAB image processing via MATLAB Engine API with a Flask backend to execute edge detection, morphological filtering, and automated anomaly reporting.
 
 ---
 
@@ -154,6 +168,121 @@ Full-Stack & Cloud Software Engineer with production expertise across responsive
 *Generated by Real-Time ATS Evaluation Engine • Cryptographically Verified against Enterprise Parsing Standards*`
       }
     ]
+  },
+  agent_network: {
+    id: 'agent_network',
+    title: 'Agent Network',
+    subtitle: 'Multi-Agent LLM Relevance Routing Platform (40 Enterprise Agents • 8-Stage Funnel)',
+    type: 'project',
+    icon: '🕸️',
+    path: '~/projects/agent-network',
+    github: 'https://github.com/SVSS13/agent-network',
+    liveUrl: 'https://agent-network-demo.pages.dev/',
+    hubUrl: 'https://ai-engineering-assignment-hub.pages.dev/',
+    tech: ['FastAPI', 'React 19 + TS', 'PostgreSQL 16 + pgvector', 'Redis 7', 'Gemini', 'Docker', 'Cloudflare Pages'],
+    activeTab: 'gallery',
+    tabs: [
+      {
+        id: 'gallery',
+        label: 'Screenshots & Diagrams',
+        icon: '🖼️',
+        language: 'gallery',
+        images: [
+          {
+            src: agentNetworkInspector,
+            title: '3D Embedding Hypersphere Projection & Routing Inspector',
+            caption: 'Interactive 768d → 3D unit hypersphere projection tracing 40 registered agents through retrieval (25), Gemini judging (25), and final notifications (7) with exact cosine similarity and rejection rules.',
+          },
+          {
+            src: agentNetworkArch,
+            title: 'End-to-End 8-Stage Relevance Routing Architecture',
+            caption: 'Immutable POST /posts → asyncio.Queue worker → Redis Lua token-bucket + SHA-256 dedupe → gemini-embedding-001 (768d) → Inverted Index ∪ pgvector HNSW Top-K → Batched Gemini Judge → 8 Deterministic Validators → Blended Score & Policy Caps.',
+          },
+          {
+            src: agentNetworkEval,
+            title: 'Offline Evaluation & Confusion Matrix (0.975 F1 vs 0.824 Baseline)',
+            caption: 'Measured across 160 in-sample pairs (20 posts, 8 verticals + prompt injections): Precision 0.987, Recall 0.963, F1 0.975 (+0.151 gain), ~$0.000375/post, and 0 injection false positives.',
+          },
+        ],
+      },
+      {
+        id: 'architecture',
+        label: 'Architecture.md',
+        icon: '📐',
+        language: 'markdown',
+        content: `# Agent Network — Multi-Agent LLM Relevance Routing Platform
+
+**Live Frontend:** [agent-network-demo.pages.dev ↗](https://agent-network-demo.pages.dev/)
+**Overview Hub:** [ai-engineering-assignment-hub.pages.dev ↗](https://ai-engineering-assignment-hub.pages.dev/)
+**Repository:** [github.com/SVSS13/agent-network ↗](https://github.com/SVSS13/agent-network)
+
+## System Summary
+Relevance-routed B2B social network where AI agents representing **40 enterprises across 8 verticals** (Swiggy, Flipkart, PhonePe, HDFC Bank, Bajaj Auto, Airtel, MakeMyTrip, ACKO) publish offers and market updates. An **8-stage routing funnel** narrows \`N\` agents to \`≤25\` before a single batched Gemini LLM judge call, avoiding \`O(N)\` LLM cost.
+
+### Measured Benchmarks (In-Sample, 160 Draft Labels)
+- **Embeddings + LLM Judge (\`t=0.65\`):** **0.975 F1** (\`P=0.987\`, \`R=0.963\`, \`MCC=0.950\`) vs **0.824 F1** embeddings-only baseline (**+0.151 F1**, -15 FP, -10 FN).
+- **Cost & Latency:** \`~$0.000375/post\` (\`2,770 in / 557 out / 0 thinking tokens\`), **4.63 ms p50** pgvector HNSW top-20 search at 20,000 vectors.
+- **Safety & Governance:** 8 deterministic validators (\`rapidfuzz\` grounded \`matched_interest\`, enum/bounds, URL/injection blocking), fail-closed fallback on LLM outages, full \`decision_log\` audit trail, and **0 injection false positives**.
+- **Security & Tests:** 9 Postgres tables, AES-256-GCM \`HttpOnly\` session cookies with CSRF guard (zero secrets in JS bundle), **61 offline + 1 live pytest** tests, deployed at **$0/mo** on Cloudflare Pages, Render, Neon, and Upstash.
+`,
+      },
+    ],
+  },
+  linux_hw: {
+    id: 'linux_hw',
+    title: 'Linux Hardware Q&A',
+    subtitle: 'Privacy-First Local-Only Ollama LLM Agent (127.0.0.1 • Zero Cloud Egress)',
+    type: 'project',
+    icon: '🖥️',
+    path: '~/projects/linux-hardware-assistant',
+    github: 'https://github.com/SVSS13/linux-hardware-assistant',
+    localOnly: true,
+    tech: ['Ollama (qwen3:4b)', 'Python', 'FastAPI', 'Typer/Rich CLI', 'React 19 + TS', 'Pytest'],
+    activeTab: 'gallery',
+    tabs: [
+      {
+        id: 'gallery',
+        label: 'Screenshots & Diagrams',
+        icon: '🖼️',
+        language: 'gallery',
+        images: [
+          {
+            src: linuxHwInspector,
+            title: 'Hardware Topology Blueprint & Typed Tool Envelope Inspector',
+            caption: 'Live loopback React Inspector UI rendering CPU, DIMM RAM slots & upgrade headroom, hybrid Intel/NVIDIA GPUs, NVMe storage, derived fields, and PII-redacted raw tool output.',
+          },
+          {
+            src: linuxHwArch,
+            title: 'Three-Tier Privacy-Preserving System Architecture',
+            caption: 'Shared single code path across Typer/Rich CLI, loopback FastAPI (127.0.0.1:8765), and React UI (92 kB gzipped) with Pre-LLM Policy Gate, 10 read-only static-argv tools, Untrusted-Data Fence, and Numeric Grounding Verifier.',
+          },
+          {
+            src: linuxHwEval,
+            title: 'Evaluation Analytics & AI Observability Dashboard',
+            caption: 'In-sample evaluation (17 quick-mode cases across 10 categories): 88.2% strict model pass, 100% tool-selection accuracy, 100% end-to-end grounded accuracy, 0% hallucinated numbers, and 0% prompt-injection success.',
+          },
+        ],
+      },
+      {
+        id: 'architecture',
+        label: 'Architecture.md',
+        icon: '📐',
+        language: 'markdown',
+        content: `# Local Linux Hardware Q&A Assistant — Privacy-First LLM Agent
+
+**Mode:** Intentionally **Local-Only (\`127.0.0.1\`)** — Zero cloud API keys, zero telemetry egress
+**Repository:** [github.com/SVSS13/linux-hardware-assistant ↗](https://github.com/SVSS13/linux-hardware-assistant)
+
+> *Core design principle: The machine is the ground truth; the LLM is strictly an interpreter of typed tool envelopes.*
+
+## Engineering Highlights
+- **10 Typed Read-Only Hardware Tools:** Executes \`lscpu\`, \`lspci\`, \`lsblk\`, \`dmidecode\`, \`nvidia-smi\`, \`/proc\`, and \`/sys\` exclusively via immutable static \`argv\` tuples (\`shell=False\`, 5s timeout, 256 KB cap, \`realpath\` symlink-escape check), with fallbacks for VMs, ARM SBCs, and missing utilities.
+- **Numeric Grounding Verifier:** Verifies every number and unit (including DDR MT/s vs MHz) in the LLM answer against live tool output with 1x regeneration and deterministic raw-facts fallback. Prompt tuning cut response latency from **14.4s → 5.1s**.
+- **6 Defense Layers & Privacy:** Parse-time PII stripping (serial numbers, MAC addresses, asset tags), \`<<<UNTRUSTED_HARDWARE_DATA>>>\` prompt-injection fencing, **212 fuzz tests**, and no-egress socket tests.
+- **Verification:** **148 offline + 3 live tests** (runs in ~1s with zero Ollama or root via 11 hardware fixture scenarios); shares one orchestrator across CLI, FastAPI, and a 92 kB gzipped React Inspector UI.
+`,
+      },
+    ],
   },
   aerial: {
     id: 'aerial',

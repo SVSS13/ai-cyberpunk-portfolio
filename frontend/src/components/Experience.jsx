@@ -25,10 +25,10 @@ const experiences = [
   },
   {
     icon: "🧠",
-    title: "AI Engineering & Computer Vision",
-    subtitle: "Deep Learning, YOLOv8 & Real-Time Detection",
-    description: "Building intelligent computer vision systems using Python, OpenCV, MATLAB Engine API, and YOLOv8. Developed capstone automated pothole detection with geo-tagging, aerial bird vs. drone classifier (MobileNetV2 99% accuracy), and PCB defect inspection tools.",
-    tags: ["YOLOv8", "OpenCV", "MATLAB Engine", "MobileNetV2", "Groq AI LLMs", "Anomaly Detection"],
+    title: "AI Systems, LLM Agents & Computer Vision",
+    subtitle: "Multi-Agent Routing, Grounded Local LLMs & Deep Learning",
+    description: "Architecting deterministic LLM agent platforms (Gemini, Ollama, pgvector HNSW vector search, Redis Lua rate limiting, grounding verifiers) alongside computer vision systems using Python, OpenCV, MATLAB Engine API, and YOLOv8 (MobileNetV2 99% accuracy).",
+    tags: ["LLM Agents", "Gemini", "Ollama", "pgvector", "YOLOv8", "OpenCV", "Groq AI", "Anomaly Detection"],
   },
 ];
 

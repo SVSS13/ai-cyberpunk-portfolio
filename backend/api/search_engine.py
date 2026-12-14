@@ -212,13 +212,12 @@ def index_explicit_data():
         {
             "doc_id": "profile_skills",
             "content": """
-                S V S Sujal skills: Python, Java, C, R programming languages.
-                Web development: Django, Node.js, HTML, CSS, JavaScript, React.
-                DevOps: Docker, Jenkins, GitHub, Ansible, Bash scripting.
-                Cloud: AWS, Linux.
-                Data: MySQL, MongoDB, Power BI.
-                Machine Learning: OpenCV, scikit-learn, image processing, MATLAB.
-                Agile: Scrum, XP, Lean, Kanban.
+                S V S Sujal skills: Python, Java, C, R, TypeScript, JavaScript programming languages.
+                Web development: React.js, Vite, Django, FastAPI, Node.js, HTML5, CSS3, RESTful APIs, State Management.
+                AI, ML & LLM Agents: Gemini, Ollama (qwen3:4b), Groq LLM API, LLM Agents & Tool Calling, Vector Search (pgvector HNSW), Grounding Verifiers, YOLOv8, OpenCV, Scikit-Learn, Deep Learning (CNN, MobileNetV2), Anomaly Detection Engines, MATLAB.
+                DevOps & Cloud: AWS (CloudWatch Logs & Metrics, EC2), Docker, Jenkins, GitHub Actions, CI/CD Automation, Linux/Unix Bash, Ansible, Nginx, Redis, Cloudflare Pages, Render, Telemetry.
+                Databases: PostgreSQL (pgvector), MySQL, MongoDB, SQL Optimization.
+                Agile: Scrum, XP, Lean, Kanban, KPI Tracking, Software Architecture.
                 Languages: Telugu, English, Kannada, Hindi (fluent), Japanese (intermediate).
             """,
             "metadata": {
@@ -278,11 +277,12 @@ def index_explicit_data():
             "doc_id": "profile_projects",
             "content": """
                 S V S Sujal projects:
-                1. Automated Pothole Detection & Road Hazard Assessment (Final Year Capstone) - Python, OpenCV, Computer Vision, CNN / ML, Flask, real-time detection and geo-tagged hazard logs.
-                2. AI Cyberpunk Interactive Portfolio Platform (Live: https://sujalsvs.in) - React 19, Django REST, Groq AI LLM chatbot, automated CI/CD deployment pipelines, telemetry analytics dashboard.
-                3. Aerial Object Detection & Airspace Surveillance System - Python, YOLOv8, MobileNetV2 (99% Accuracy), Transfer Learning, CNN.
-                4. PCB Defect Detection & Visual Quality Inspection System - Python, Flask, MATLAB Engine API, OpenCV, edge detection, morphological filtering.
-                5. Informex Interactive Dataset Analytics Platform - R, Shiny, ggplot2, tidyverse, corrplot, DT, statistical analysis.
+                1. Agent Network — Multi-Agent LLM Relevance Routing Platform (Live: https://agent-network-demo.pages.dev/ | Hub: https://ai-engineering-assignment-hub.pages.dev/ | GitHub: https://github.com/SVSS13/agent-network) - FastAPI, React 19 + TS, PostgreSQL 16 + pgvector HNSW, Redis 7 Lua token-bucket, batched Gemini LLM judge, 8 deterministic validators, fail-closed fallback, 0.975 F1 vs 0.824 baseline at ~$0.0004/post, 4.6 ms p50 HNSW search, 61 offline + 1 live pytest tests, $0/mo deployment on Cloudflare Pages, Render, Neon & Upstash.
+                2. Local Linux Hardware Q&A Assistant — Privacy-First LLM Agent (GitHub: https://github.com/SVSS13/linux-hardware-assistant | Intentionally Local-Only 127.0.0.1) - Ollama (qwen3:4b), Python, FastAPI, Typer/Rich CLI, React inspector UI, 10 typed read-only tools (lscpu, lspci, lsblk, dmidecode, /proc, /sys) via shell=False static argv, PII stripping, numeric grounding verifier (100% grounded, 0% hallucinations, 88.2% strict pass in-sample), 212 fuzz tests, 148 offline + 3 live tests.
+                3. AI Cyberpunk Full-Stack Cloud Platform (Live: https://sujalsvs.in) - React (Vite), Django REST, Groq AI LLM chatbot, automated GitHub Actions CI/CD deployment pipelines, telemetry analytics dashboard, Nginx on AWS.
+                4. Automated Pothole Detection & Road Hazard Assessment (Final Year Capstone) - Python, OpenCV, Computer Vision, Scikit-Learn ML / CNN, Flask, real-time detection and geo-tagged hazard logs.
+                5. Aerial Object Detection & Airspace Surveillance System - Python, YOLOv8, MobileNetV2 (99% Accuracy), Transfer Learning, CNN.
+                6. PCB Defect Detection & Visual Quality Inspection System - Python, Flask, MATLAB Engine API, OpenCV, edge detection, morphological filtering.
             """,
             "metadata": {
                 "title": "Projects Summary",
@@ -346,6 +346,8 @@ def is_about_me(query: str) -> tuple:
         "experience", "education", "degree", "college", "contact", "email",
         "phone", "resume", "github", "build", "cloud", "devops", "tech",
         "stack", "certifications", "classifier", "pcb", "informex", "ekart",
+        "agent", "network", "pgvector", "ollama", "gemini", "redis", "hardware",
+        "linux", "qwen", "fastapi", "cloudflare", "render", "grounding",
         "python", "django", "aws", "docker", "jenkins", "about", "who", "hi", "hello"
     ]
     

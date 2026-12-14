@@ -56,8 +56,8 @@ export default function Resume() {
             highlight: true,
             action: openAtsModal,
           },
-          { value: "12+", label: "Technical Skills",   icon: "⚙" },
-          { value: "4+",  label: "Major Projects",     icon: "🚀" },
+          { value: "20+", label: "Technical Skills",   icon: "⚙" },
+          { value: "6+",  label: "Major Projects",     icon: "🚀" },
           { value: "AI & Cloud", label: "Primary Focus Area", icon: "🧠" },
         ].map((s, i) => (
           <motion.div

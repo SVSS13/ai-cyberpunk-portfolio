@@ -272,7 +272,7 @@ export default function LiveAtsAuditModal() {
                   AUTHENTICATED CANDIDATE CREDENTIALS • GENUINE CV
                 </div>
                 <div style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                  Target: <strong>{auth?.file_name || 'SVS_Sujal_CV.pdf'}</strong> ({auth?.size_kb || '266 KB'} • 1 Page ATS Layout) • Latency: <strong>{auth?.execution_latency_ms || 3.2} ms</strong>
+                  Target: <strong>{auth?.file_name || 'SVS_Sujal_CV.pdf'}</strong> ({auth?.size_kb || '309.3 KB'} • 1 Page ATS Layout) • Latency: <strong>{auth?.execution_latency_ms || 3.2} ms</strong>
                 </div>
               </div>
             </div>

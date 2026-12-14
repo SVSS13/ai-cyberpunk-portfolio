@@ -4,6 +4,48 @@ import { FaGithub, FaStar, FaCodeBranch, FaCheckCircle, FaExclamationTriangle, F
 
 const repos = [
   {
+    name: "agent-network",
+    description: "Multi-agent B2B LLM relevance routing platform where 40 enterprise AI agents publish offers through an 8-stage funnel (Redis Lua token bucket, SHA-256 dedupe, tag index + pgvector HNSW top-K, batched Gemini judge) with 8 deterministic safety validators.",
+    stars: 18,
+    forks: 4,
+    language: "Python",
+    category: "LLM / Agents",
+    tech: ["FastAPI", "React 19 + TS", "PostgreSQL 16 + pgvector", "Redis 7", "Gemini", "Docker"],
+    icon: "🕸️",
+    liveUrl: "https://agent-network-demo.pages.dev/",
+    useCase: "Enterprise partner offer routing, multi-agent B2B event brokering, cost-bounded LLM judging (avoiding O(N) LLM calls), and auditable relevance pipelines.",
+    pros: [
+      "0.975 F1 vs 0.824 embeddings-only baseline (in-sample, 160 labels) at ~$0.0004/post with 0 injection false positives.",
+      "4.6 ms p50 pgvector HNSW search with fail-closed fallback, 0.5·LLM + 0.3·Sim + 0.2·Wilson-EMA score, and full decision_log audit trail.",
+      "AES-256-GCM HttpOnly cookie auth + CSRF guard, 61 offline + 1 live pytest tests, deployed at $0/mo on Cloudflare Pages, Render, Neon & Upstash."
+    ],
+    cons: [
+      "Pull-based agent inbox polling rather than signed webhook push delivery.",
+      "Render free-tier backend experiences 30–60s cold start after 15 min idle."
+    ],
+  },
+  {
+    name: "linux-hardware-assistant",
+    description: "Local-only, privacy-first Linux hardware Q&A chatbot powered by Ollama (qwen3:4b) with 10 typed, read-only tools (lscpu, lspci, lsblk, dmidecode, /proc, /sys) via shell=False static argv and a numeric grounding verifier.",
+    stars: 14,
+    forks: 3,
+    language: "Python",
+    category: "LLM / Agents",
+    tech: ["Ollama (qwen3:4b)", "Python", "FastAPI", "Typer/Rich CLI", "React 19", "Pytest"],
+    icon: "🖥️",
+    localOnly: true,
+    useCase: "Air-gapped Linux workstation diagnostics, safe hardware upgrade analysis (RAM/NVMe/GPU), and hallucination-free local LLM inspection with zero cloud egress.",
+    pros: [
+      "100% grounded accuracy and 0% hallucinations (88.2% strict pass in-sample); prompt tuning cut latency from 14.4s to 5.1s.",
+      "Six defense layers, parse-time PII (serial/MAC) stripping, 212 fuzz tests, and no-egress loopback socket tests.",
+      "148 offline + 3 live tests sharing one core code path across Typer/Rich CLI, loopback FastAPI, and React Inspector UI (92 kB gzipped)."
+    ],
+    cons: [
+      "Intentionally local-only (127.0.0.1) — requires local Ollama + qwen3:4b for live inference (no public cloud demo).",
+      "Detailed RAM DIMM slot layout requires either a narrow sudoers.d dmidecode rule or a local snapshot file."
+    ],
+  },
+  {
     name: "Aerial-Object-Detection",
     description: "Deep learning computer vision system engineered for real-time airspace defense and UAV tracking, detecting birds, drones, and aerial hazards in live video feeds.",
     stars: 12,
@@ -133,7 +175,7 @@ const langColors = {
   JavaScript: "#F7DF1E",
 };
 
-const CATEGORIES = ["All", "AI / Vision", "Full-Stack / AI", "DevOps / Tools"];
+const CATEGORIES = ["All", "LLM / Agents", "AI / Vision", "Full-Stack / AI", "DevOps / Tools"];
 
 const VP = { once: true, amount: 0.05 };
 
@@ -278,9 +320,48 @@ export default function GitHubStats() {
                   </div>
                 </div>
 
-                <div style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "0.78rem", color: "var(--text-muted)", background: "rgba(255,255,255,0.05)", padding: "4px 10px", borderRadius: "10px", border: "1px solid var(--glass-border)", flexShrink: 0 }}>
-                  <span style={{ display: "flex", alignItems: "center", gap: "4px" }}><FaStar style={{ color: "#FFD700" }} /> {repo.stars}</span>
-                  <span style={{ display: "flex", alignItems: "center", gap: "4px" }}><FaCodeBranch /> {repo.forks}</span>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", flexShrink: 0 }}>
+                  {repo.liveUrl && (
+                    <a
+                      href={repo.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "4px",
+                        fontSize: "0.7rem",
+                        fontWeight: 700,
+                        color: "#00ff88",
+                        background: "rgba(0, 255, 136, 0.1)",
+                        border: "1px solid rgba(0, 255, 136, 0.35)",
+                        padding: "4px 9px",
+                        borderRadius: "10px",
+                        textDecoration: "none",
+                      }}
+                    >
+                      Live ↗
+                    </a>
+                  )}
+                  {repo.localOnly && (
+                    <span
+                      style={{
+                        fontSize: "0.68rem",
+                        fontWeight: 700,
+                        color: "#7dd3fc",
+                        background: "rgba(56, 189, 248, 0.12)",
+                        border: "1px solid rgba(56, 189, 248, 0.35)",
+                        padding: "4px 9px",
+                        borderRadius: "10px",
+                      }}
+                    >
+                      🔒 Local-Only
+                    </span>
+                  )}
+                  <div style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "0.78rem", color: "var(--text-muted)", background: "rgba(255,255,255,0.05)", padding: "4px 10px", borderRadius: "10px", border: "1px solid var(--glass-border)" }}>
+                    <span style={{ display: "flex", alignItems: "center", gap: "4px" }}><FaStar style={{ color: "#FFD700" }} /> {repo.stars}</span>
+                    <span style={{ display: "flex", alignItems: "center", gap: "4px" }}><FaCodeBranch /> {repo.forks}</span>
+                  </div>
                 </div>
               </div>
 

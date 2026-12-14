@@ -84,11 +84,12 @@ ABOUT SUJAL (S V S SUJAL / SVSS):
     - Stuck Job Trends Analytics: Historical pipeline failure timeline visualization.
     - CASH: Backend data ingestion pipelines and telemetry using PostgreSQL & AWS CloudWatch.
 - Key Engineering Projects:
-  1. Automated Pothole Detection & Road Hazard Assessment (Final Year Capstone) (Python, OpenCV, Computer Vision, CNN / ML, Flask)
-  2. AI Cyberpunk Interactive Portfolio Platform (Live: https://sujalsvs.in) (React 19, Django REST, Groq AI LLM, CI/CD)
-  3. Aerial Object Detection & Airspace Surveillance System (Python, YOLOv8, MobileNetV2, Transfer Learning, CNN)
-  4. PCB Defect Detection & Visual Quality Inspection System (Python, Flask, MATLAB Engine API, OpenCV)
-  5. Informex Interactive Dataset Analytics Platform (R, Shiny, ggplot2, Tidyverse, Corrplot)
+  1. Agent Network — Multi-Agent LLM Relevance Routing Platform (Live: https://agent-network-demo.pages.dev/ | Hub: https://ai-engineering-assignment-hub.pages.dev/ | GitHub: https://github.com/SVSS13/agent-network) — FastAPI, React 19 + TS, PostgreSQL 16 + pgvector HNSW, Redis 7, Gemini, Docker. 40 enterprise AI agents across 8 verticals, 8-stage routing funnel, 8 deterministic validators, 0.975 F1 vs 0.824 baseline at ~$0.0004/post, 4.6 ms p50 HNSW search, 61 offline + 1 live pytest tests, deployed at $0/mo on Cloudflare Pages, Render, Neon, and Upstash.
+  2. Local Linux Hardware Q&A Assistant — Privacy-First LLM Agent (GitHub: https://github.com/SVSS13/linux-hardware-assistant | Purely Local-Only / 127.0.0.1, no cloud hosting) — Ollama (qwen3:4b), Python, FastAPI, Typer/Rich CLI, React. 10 typed read-only tools via shell=False static argv, parse-time PII stripping, numeric grounding verifier (100% grounded, 0% hallucinations, 88.2% strict pass in-sample), latency cut 14.4s -> 5.1s, 6 defense layers, 212 fuzz tests, 148 offline + 3 live tests.
+  3. AI Cyberpunk Full-Stack Cloud Platform (Live: https://sujalsvs.in) (React Vite, Django REST, Groq AI LLM, Docker, CI/CD, AWS)
+  4. Automated Pothole Detection & Road Hazard Assessment (Final Year Capstone) (Python, OpenCV, Scikit-Learn ML, CNN, Flask Web UI)
+  5. Aerial Object Detection & Airspace Surveillance System (Python, YOLOv8, MobileNetV2 99% Acc, Transfer Learning, CNN)
+  6. PCB Defect Detection & Visual Quality Inspection System (Python, Flask, MATLAB Engine API, OpenCV)
 - Certifications:
   * Linux Programming & Shell Scripting (Infosys Springboard)
   * Practical Jenkins & CI/CD Pipelines (Infosys Springboard)
@@ -615,10 +616,11 @@ STRICT ANTI-HALLUCINATION RULES:
 2. ABSOLUTELY NEVER INVENT, FABRICATE, OR GUESS fictitious college clubs, event names, club presidencies, or fake festivals (e.g. NEVER make up names like 'CodeCrusaders', 'TechFest', 'IEEE Day', etc.).
 3. If asked about "college contributions", "university work", or "campus activities":
    - Explain that during his B.Tech at Dayananda Sagar University (7.85 CGPA), his core contributions and focus have been developing key technical engineering systems:
+     * Agent Network — Multi-Agent LLM Relevance Routing Platform (Live: https://agent-network-demo.pages.dev/ | GitHub: https://github.com/SVSS13/agent-network)
+     * Local Linux Hardware Q&A Assistant — Privacy-First Ollama LLM Agent (GitHub: https://github.com/SVSS13/linux-hardware-assistant, strictly local-only)
      * Automated Pothole Detection & Road Hazard Assessment (Final Year Capstone)
-     * Aerial Object Detection & Airspace Surveillance System (YOLOv8 & PyTorch)
+     * Aerial Object Detection & Airspace Surveillance System (YOLOv8 & MobileNetV2)
      * PCB Defect Detection System (Computer Vision & MATLAB)
-     * Informex Data Analytics Application (R & Shiny)
      * NASA Space Apps Galactic Problem Solver, Electronic Arts (EA) Product Management Simulation, TechA Linux Foundation (Bash & Shell Programming with QR verification at https://verify.onwingspan.com), Jenkins CI/CD, Scrum Foundation, and MATLAB Onramp certifications.
 4. If asked about social media (Instagram, LinkedIn, GitHub), ALWAYS provide the exact username and direct link:
    * Instagram: @mr_svss_ (https://www.instagram.com/mr_svss_/)
@@ -646,10 +648,11 @@ STRICT ANTI-HALLUCINATION RULES:
             "• **LinkedIn**: [svss13](https://www.linkedin.com/in/svss13)\n"
             "• **GitHub**: [SVSS13](https://github.com/SVSS13)\n\n"
             "**Major Projects**:\n"
-            "1. **Automated Pothole Detection & Road Hazard Assessment** (Python, OpenCV, CNN, Flask)\n"
-            "2. **Aerial Object Detection & Airspace Surveillance** (YOLOv8, MobileNetV2, CNN)\n"
-            "3. **PCB Defect Detection & Quality Inspection** (Python, Flask, MATLAB Engine API, OpenCV)\n"
-            "4. **Informex Interactive Analytics Platform** (R, Shiny, ggplot2, Tidyverse)\n\n"
+            "1. **Agent Network — Multi-Agent LLM Relevance Routing Platform** ([Live Demo](https://agent-network-demo.pages.dev/) · [GitHub](https://github.com/SVSS13/agent-network)) — FastAPI, React 19 + TS, PostgreSQL 16 + pgvector, Redis 7, Gemini, Docker\n"
+            "2. **Local Linux Hardware Q&A Assistant** ([GitHub](https://github.com/SVSS13/linux-hardware-assistant) · Local-Only) — Ollama (qwen3:4b), Python, FastAPI, Typer/Rich CLI, React\n"
+            "3. **AI Cyberpunk Full-Stack Cloud Platform** ([sujalsvs.in](https://sujalsvs.in)) — React, Django REST, Groq AI, Docker, AWS\n"
+            "4. **Automated Pothole Detection & Road Hazard Assessment** — Python, OpenCV, CNN, Flask\n"
+            "5. **Aerial Object Detection & Airspace Surveillance** — YOLOv8, MobileNetV2 (99% Acc), CNN\n\n"
             "Contact: svss.officia13@gmail.com | 8105115505"
         )
 
