@@ -24,7 +24,6 @@
     "js-cookie": "^3.0.8",
     "lenis": "^1.3.23",
     "lucide-react": "^1.22.0",
-    "minimatch": "^10.2.5",
     "react": "^19.2.6",
     "react-countup": "^6.5.3",
     "react-dom": "^19.2.7",
@@ -34,9 +33,9 @@
     "react-icons": "^5.7.0",
     "react-intersection-observer": "^10.0.3",
     "react-markdown": "^10.1.0",
-    "react-parallax-tilt": "^1.7.328",
+    "react-parallax-tilt": "^1.7.346",
     "react-player": "^3.4.0",
-    "react-router-dom": "^7.18.3",
+    "react-router-dom": "^7.18.5",
     "react-scroll": "^1.9.3",
     "react-simple-typewriter": "^5.0.1",
     "react-switch": "^7.1.0",
@@ -49,49 +48,36 @@
     "uuid": "^14.0.1"
   },
   "devDependencies": {
-    "@capacitor/assets": "^3.0.5",
     "@eslint/js": "^10.0.1",
     "@tailwindcss/vite": "^4.3.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.2",
-    "eslint": "^10.4.0",
+    "eslint": "^10.14.1",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.6.0",
     "tailwindcss": "^4.3.0",
-    "tar": "^7.5.22",
-    "vite": "^8.0.13"
+    "vite": "^8.3.4"
   },
   "overrides": {
+    "@eslint/config-array": ">=0.23.6",
     "@xmldom/xmldom": "^0.9.12",
     "baseline-browser-mapping": "^2.11.21",
     "brace-expansion": "^5.0.12",
     "browserslist": "^4.28.9",
+    "cross-spawn": ">=7.1.1",
     "fflate": "^0.8.3",
+    "follow-redirects": ">=1.16.2",
+    "glob": ">=14.0.6",
+    "handlebars": ">=4.7.10",
+    "minimatch": ">=11.0.13",
     "nanoid": "^3.3.18",
     "postcss": "^8.5.28",
-    "react-router": "^7.18.3",
-    "react-router-dom": "^7.18.3",
+    "react-router": ">=7.18.5",
     "sharp": "^0.35.5",
     "source-map-js": "^1.2.2",
-    "@capacitor/assets": {
-      "@capacitor/cli": "^8.4.1",
-      "sharp": "^0.35.5",
-      "@trapezedev/project": {
-        "replace": {
-          "minimatch": "^3.1.3"
-        },
-        "xcode": {
-          "uuid": "^11.1.1"
-        }
-      }
-    },
-    "replace": {
-      "minimatch": "^3.1.3"
-    },
-    "xcode": {
-      "uuid": "^11.1.1"
-    }
+    "tar": ">=8.1.8",
+    "zod": ">=4.6.6"
   }
 }
