@@ -1,8 +1,14 @@
 {
   "rewrites": [
     { "source": "/assets/(.*)", "destination": "/assets/$1" },
+    { "source": "/sw.js", "destination": "/sw.js" },
+    { "source": "/manifest.webmanifest", "destination": "/manifest.webmanifest" },
+    { "source": "/robots.txt", "destination": "/robots.txt" },
+    { "source": "/sitemap.xml", "destination": "/sitemap.xml" },
+    { "source": "/offline.html", "destination": "/offline.html" },
     { "source": "/resume.pdf", "destination": "/resume.pdf" },
-    { "source": "/(.*)\\.(png|jpg|jpeg|svg|gif|ico|pdf|css|js)", "destination": "/$1.$2" },
+    { "source": "/cv.pdf", "destination": "/cv.pdf" },
+    { "source": "/(.*)\\.(png|jpg|jpeg|webp|svg|gif|ico|pdf|css|js|json|xml|txt|webmanifest)", "destination": "/$1.$2" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
   "headers": [
@@ -11,7 +17,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' blob: https://api.github.com https://api.tavily.com https://*.onrender.com https://cdnjs.cloudflare.com; font-src 'self' data:; frame-ancestors 'self'; base-uri 'self'; form-action 'self';"
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' blob: https://api.github.com https://api.tavily.com https://*.onrender.com https://cdnjs.cloudflare.com; font-src 'self' data:; manifest-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self';"
         },
         {
           "key": "X-Frame-Options",
@@ -20,6 +26,15 @@
         {
           "key": "X-Content-Type-Options",
           "value": "nosniff"
+        }
+      ]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
         }
       ]
     }

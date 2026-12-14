@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useStance } from '../context/StanceContext';
 
@@ -8,7 +9,7 @@ const WAYPOINTS = [
   { id: 'skills',     label: 'Skills',     kanji: '参' },
   { id: 'projects',   label: 'Projects',   kanji: '肆' },
   { id: 'experience', label: 'Experience', kanji: '伍' },
-  { id: 'education',  label: 'Education',  kanji: '陸' },
+  { id: 'blog',       label: 'Blog',       kanji: '文' },
   { id: 'github',     label: 'GitHub',     kanji: '漆' },
   { id: 'resume',     label: 'CV',         kanji: '捌' },
   { id: 'contact',    label: 'Contact',    kanji: '玖' },
@@ -16,6 +17,8 @@ const WAYPOINTS = [
 
 export default function TsushimaRightHUD() {
   const { stance } = useStance();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [activeSection, setActiveSection] = useState('hero');
   const [scrollProgress, setScrollProgress] = useState(0);
 
@@ -71,7 +74,18 @@ export default function TsushimaRightHUD() {
   }
 
   const scrollTo = (id) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    if (location.pathname !== '/') {
+      if (id === 'blog') {
+        navigate('/blog');
+        return;
+      }
+      navigate(`/#${id}`);
+      setTimeout(() => {
+        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+      }, 150);
+    } else {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
   return (

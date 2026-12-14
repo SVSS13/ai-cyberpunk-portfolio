@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   FaPaperPlane,
   FaTimes,
@@ -16,6 +17,7 @@ import { useBackendStatus } from "../context/BackendStatusContext";
 import profilePhoto from "../assets/profile.png";
 
 function ChatBot() {
+  const navigate = useNavigate();
   const { stance } = useStance();
   const { isOnline, isWaking, estimatedRemaining } = useBackendStatus();
   const [isOpen, setIsOpen] = useState(false);
@@ -375,6 +377,7 @@ function ChatBot() {
       const agentData = {
         confidence: data.confidence ?? 0.95,
         sources: data.sources ?? [],
+        links: data.links ?? [],
         tools_used: data.tools_used ?? [],
         intent: data.intent ?? "general",
       };
@@ -611,6 +614,56 @@ function ChatBot() {
                           }}
                         >
                           <ReactMarkdown>{msg.text}</ReactMarkdown>
+
+                          {isBot && Array.isArray(msg.links) && msg.links.length > 0 && (
+                            <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginTop: 8 }}>
+                              {msg.links.map((lnk) =>
+                                lnk.internal ? (
+                                  <button
+                                    key={lnk.url}
+                                    onClick={() => {
+                                      if (lnk.url.startsWith("#")) {
+                                        document.getElementById(lnk.url.slice(1))?.scrollIntoView({ behavior: "smooth" });
+                                      } else {
+                                        navigate(lnk.url);
+                                      }
+                                    }}
+                                    style={{
+                                      background: "rgba(255, 183, 197, 0.12)",
+                                      border: "1px solid rgba(255, 183, 197, 0.3)",
+                                      borderRadius: 99,
+                                      padding: "2px 8px",
+                                      color: "var(--sakura)",
+                                      fontSize: "0.66rem",
+                                      fontWeight: 700,
+                                      cursor: "pointer",
+                                    }}
+                                  >
+                                    {lnk.label} →
+                                  </button>
+                                ) : (
+                                  <a
+                                    key={lnk.url}
+                                    href={lnk.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    style={{
+                                      background: "rgba(126, 200, 160, 0.1)",
+                                      border: "1px solid rgba(126, 200, 160, 0.3)",
+                                      borderRadius: 99,
+                                      padding: "2px 8px",
+                                      color: "var(--green)",
+                                      fontSize: "0.66rem",
+                                      fontWeight: 700,
+                                      textDecoration: "none",
+                                    }}
+                                  >
+                                    {lnk.label}
+                                  </a>
+                                )
+                              )}
+                            </div>
+                          )}
 
                           {isBot && (
                             <div style={{ marginTop: 6, paddingTop: 4, borderTop: "1px solid rgba(255,255,255,0.06)", display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "0.68rem", color: "var(--text-muted)" }}>

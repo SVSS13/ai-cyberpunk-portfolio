@@ -1,4 +1,4 @@
-import { useRef, useMemo, useEffect } from 'react';
+import { useRef, useMemo, useEffect, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useStance } from '../context/StanceContext';
@@ -369,11 +369,28 @@ function CameraParallax() {
 // ── 6. Main WebGL Scene ──
 export default function SakuraScene() {
   const { stance } = useStance();
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const syncState = () => {
+      const reduced = Boolean(mq?.matches);
+      const hidden = Boolean(document.hidden);
+      setPaused(reduced || hidden);
+    };
+    syncState();
+    mq?.addEventListener?.('change', syncState);
+    document.addEventListener('visibilitychange', syncState);
+    return () => {
+      mq?.removeEventListener?.('change', syncState);
+      document.removeEventListener('visibilitychange', syncState);
+    };
+  }, []);
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none', willChange: 'transform' }}>
+    <div aria-hidden="true" style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none', willChange: 'transform' }}>
       <Canvas
-        frameloop="always"
+        frameloop={paused ? 'demand' : 'always'}
         camera={{ position: [0, 0, 9], fov: 65 }}
         gl={{ alpha: true, antialias: false, powerPreference: 'high-performance' }}
         dpr={[1, 1.5]}

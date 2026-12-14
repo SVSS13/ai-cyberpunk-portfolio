@@ -1,7 +1,27 @@
 from django.urls import path
-from .views import *
+from .views import (
+    home,
+    projects,
+    github_repos,
+    chatbot,
+    contact,
+    contact_send_otp,
+    contact_verify_and_send,
+    track_visitor,
+    resume_download,
+    resume_ats_score,
+    analytics,
+    tts_voice,
+    transcribe_audio,
+    v1_blog_list,
+    v1_blog_detail,
+    v1_github_dashboard,
+    v1_analytics_event,
+    v1_analytics_dashboard,
+)
 
 urlpatterns = [
+    # Legacy / Backward-Compatible Routes
     path('', home),
     path('health/', home),
     path('projects/', projects),
@@ -18,4 +38,16 @@ urlpatterns = [
     path('analytics/', analytics),
     path('tts/', tts_voice),
     path('transcribe/', transcribe_audio),
+
+    # Portfolio V2 — Versioned Modular API Routes (/api/v1/*)
+    path('v1/health/', home),
+    path('v1/projects/', projects),
+    path('v1/blog/', v1_blog_list),
+    path('v1/blog/<slug:slug>/', v1_blog_detail),
+    path('v1/github/', v1_github_dashboard),
+    path('v1/assistant/', chatbot),
+    path('v1/contact/send-otp/', contact_send_otp),
+    path('v1/contact/verify-and-send/', contact_verify_and_send),
+    path('v1/analytics/event/', v1_analytics_event),
+    path('v1/analytics/dashboard/', v1_analytics_dashboard),
 ]

@@ -33,7 +33,7 @@ NVIDIA_API_KEY = getattr(settings, 'NVIDIA_API_KEY', os.getenv('NVIDIA_API_KEY')
 NVIDIA_MODEL = getattr(settings, 'NVIDIA_MODEL', os.getenv('NVIDIA_MODEL', 'meta/llama-3.2-11b-vision-instruct'))
 GROQ_API_KEY = getattr(settings, 'GROQ_API_KEY', os.getenv('GROQ_API_KEY'))
 
-TAVILY_API_KEY = getattr(settings, 'TAVILY_API_KEY', os.getenv('TAVILY_API_KEY', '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'))
+TAVILY_API_KEY = getattr(settings, 'TAVILY_API_KEY', os.getenv('TAVILY_API_KEY', ''))
 GITHUB_TOKEN = getattr(settings, 'GITHUB_TOKEN', os.getenv('GITHUB_TOKEN'))
 GITHUB_USERNAME = getattr(settings, 'GITHUB_USERNAME', 'SVSS13')
 
@@ -661,6 +661,38 @@ STRICT ANTI-HALLUCINATION RULES:
 # MAIN ENTRY POINT
 # =========================================
 
+def build_grounded_links(message: str, answer: str) -> list:
+    """Return verified internal/external links relevant to the user's question and assistant answer."""
+    combined = f"{message} {answer}".lower()
+    links = []
+
+    if any(k in combined for k in ["agent", "network", "pgvector", "gemini", "swiggy", "routing", "funnel"]):
+        links.append({"label": "Agent Network Case Study", "url": "/projects/agent-network", "internal": True})
+        links.append({"label": "Agent Network Live Demo ↗", "url": "https://agent-network-demo.pages.dev/", "internal": False})
+    if any(k in combined for k in ["linux", "hardware", "ollama", "qwen", "dmidecode", "grounding", "local"]):
+        links.append({"label": "Linux Hardware Q&A Case Study", "url": "/projects/linux-hardware-assistant", "internal": True})
+        links.append({"label": "Linux Hardware GitHub ↗", "url": "https://github.com/SVSS13/linux-hardware-assistant", "internal": False})
+    if any(k in combined for k in ["pothole", "capstone", "road", "opencv"]):
+        links.append({"label": "Pothole Detection Case Study", "url": "/projects/pothole-detection-capstone", "internal": True})
+    if any(k in combined for k in ["aerial", "drone", "bird", "yolo", "mobilenet"]):
+        links.append({"label": "Aerial Detection Case Study", "url": "/projects/aerial-object-detection", "internal": True})
+    if any(k in combined for k in ["blog", "article", "write", "observability", "architecture"]):
+        links.append({"label": "Engineering Blog", "url": "/blog", "internal": True})
+    if any(k in combined for k in ["resume", "cv", "hire", "ats", "experience", "exdion"]):
+        links.append({"label": "Inspect CV & ATS Audit", "url": "#resume", "internal": True})
+    if any(k in combined for k in ["github", "repo", "code", "project"]):
+        links.append({"label": "GitHub @SVSS13 ↗", "url": "https://github.com/SVSS13", "internal": False})
+
+    # Deduplicate by URL and keep up to 4 concise citation chips
+    seen = set()
+    unique_links = []
+    for item in links:
+        if item["url"] not in seen:
+            seen.add(item["url"])
+            unique_links.append(item)
+    return unique_links[:4]
+
+
 def generate_ai_response(message: str, session_id: str = "default"):
     """DSA-Optimized Agentic Response using Multi-Provider LLM & Web Search."""
     current_time = time.time()
@@ -702,10 +734,13 @@ def generate_ai_response(message: str, session_id: str = "default"):
     memory.append({"role": "assistant", "content": answer[:400]})
     conversation_memory[session_id] = memory[-4:]
     
+    links = build_grounded_links(message, answer)
+
     return {
         "answer": answer,
         "confidence": confidence,
         "sources": sources,
+        "links": links,
         "tools_used": tools_used,
         "intent": "compound_query"
     }

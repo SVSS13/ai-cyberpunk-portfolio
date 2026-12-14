@@ -118,14 +118,31 @@ WSGI_APPLICATION = 'portfolio_backend.wsgi.application'
 
 
 # Database
-# https://docs.djangoproject.com/en/5.2/ref/settings/#databases
+# Automatically uses PostgreSQL when DATABASE_URL is configured (Render production),
+# falling back cleanly to local SQLite for development and offline CI tests.
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+_database_url = os.getenv("DATABASE_URL", "").strip()
+if _database_url.startswith(("postgres://", "postgresql://")):
+    from urllib.parse import urlparse
+    _parsed = urlparse(_database_url)
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': _parsed.path.lstrip('/'),
+            'USER': _parsed.username or '',
+            'PASSWORD': _parsed.password or '',
+            'HOST': _parsed.hostname or 'localhost',
+            'PORT': str(_parsed.port or 5432),
+            'CONN_MAX_AGE': 600,
+        }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 
 # Password validation
@@ -207,9 +224,10 @@ RESEND_API_KEY = os.getenv(
 )
 
 
-# Agent configuration
+# Agent & Admin Analytics configuration
 GROQ_API_KEY = os.getenv('GROQ_API_KEY')
 TAVILY_API_KEY = os.getenv('TAVILY_API_KEY')
-GITHUB_USERNAME = 'SVSS13'
+ANALYTICS_ADMIN_KEY = os.getenv('ANALYTICS_ADMIN_KEY', '')
+GITHUB_USERNAME = os.getenv('GITHUB_USERNAME', 'SVSS13')
 RESEND_FROM_EMAIL = os.getenv("RESEND_FROM_EMAIL", "Sujal's Portfolio <verify@sujalsvs.in>")
 

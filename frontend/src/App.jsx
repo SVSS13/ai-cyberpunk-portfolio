@@ -1,6 +1,9 @@
-import { useState, useEffect, createContext, useContext } from 'react';
+import { useState, useEffect, createContext, useContext, lazy, Suspense } from 'react';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { StanceProvider, useStance } from './context/StanceContext';
 import { FileInspectorProvider } from './context/FileInspectorContext';
+import { BackendStatusProvider } from './context/BackendStatusContext';
+import { RecruiterModeProvider, useRecruiterMode } from './context/RecruiterModeContext';
 import SakuraScene from './three/SakuraScene';
 import GlobalBrush from './components/GlobalBrush';
 import ScrollGlitter from './components/ScrollGlitter';
@@ -13,6 +16,7 @@ import Skills from './components/Skills';
 import Projects from './components/Projects';
 import Experience from './components/Experience';
 import Education from './components/Education';
+import BlogPreview from './components/BlogPreview';
 import GitHubStats from './components/GitHubStats';
 import Resume from './components/Resume';
 import Contact from './components/Contact';
@@ -21,8 +25,17 @@ import ChatBot from './components/ChatBot';
 import FileInspectorModal from './components/FileInspectorModal';
 import LiveAtsAuditModal from './components/LiveAtsAuditModal';
 import CertificateModal from './components/CertificateModal';
-import { BackendStatusProvider } from './context/BackendStatusContext';
+import CommandPalette from './components/CommandPalette';
+import PwaUpdatePrompt from './components/PwaUpdatePrompt';
+import RecruiterView from './components/RecruiterView';
+import useDocumentMeta from './hooks/useDocumentMeta';
+import { trackEvent } from './services/analytics';
 import API from './services/api';
+
+const ProjectDetailPage = lazy(() => import('./pages/ProjectDetailPage'));
+const BlogListPage = lazy(() => import('./pages/BlogListPage'));
+const BlogDetailPage = lazy(() => import('./pages/BlogDetailPage'));
+const AnalyticsDashboardPage = lazy(() => import('./pages/AnalyticsDashboardPage'));
 
 export const ThemeContext = createContext({ dark: true, toggle: () => {} });
 export const useTheme = () => useContext(ThemeContext);
@@ -35,8 +48,7 @@ function TsushimaBackground() {
   const isStoneOrWind = !isWater && !isMoon;
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: -2, pointerEvents: 'none' }}>
-      {/* ── Realm 1: Jin Sakai Spider Lily Meadow (Stone & Wind Stance) ── */}
+    <div aria-hidden="true" style={{ position: 'fixed', inset: 0, zIndex: -2, pointerEvents: 'none' }}>
       <div
         style={{
           position: 'absolute',
@@ -49,85 +61,155 @@ function TsushimaBackground() {
           transition: 'opacity 0.8s ease-in-out',
         }}
       />
-
-      {/* ── Realm 2: Waterfall Mountain Temple & Shrine (Water Stance) ── */}
       <div
         style={{
           position: 'absolute',
           inset: 0,
           backgroundImage: "url('/temple-shrine-bg.png')",
           backgroundSize: 'cover',
-          backgroundPosition: 'center 40%',
+          backgroundPosition: 'center center',
           backgroundRepeat: 'no-repeat',
           opacity: isWater ? 1 : 0,
           transition: 'opacity 0.8s ease-in-out',
         }}
       />
-
-      {/* ── Realm 3: Blood Moon & Oni Torii Gate Stairway (Moon Stance) ── */}
       <div
         style={{
           position: 'absolute',
           inset: 0,
           backgroundImage: "url('/moon-torii-bg.png')",
           backgroundSize: 'cover',
-          backgroundPosition: 'center 20%',
+          backgroundPosition: 'center center',
           backgroundRepeat: 'no-repeat',
           opacity: isMoon ? 1 : 0,
           transition: 'opacity 0.8s ease-in-out',
-        }}
-      />
-
-      {/* ── Deep Atmospheric Vignette & Contrast Overlay ── */}
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          background: 'linear-gradient(to bottom, rgba(8,3,6,0.45) 0%, rgba(8,3,6,0.25) 35%, rgba(8,3,6,0.55) 65%, rgba(8,3,6,0.85) 100%)',
         }}
       />
     </div>
   );
 }
 
+function HomePage() {
+  const { recruiterMode } = useRecruiterMode();
+  const location = useLocation();
+
+  useDocumentMeta({
+    title: '',
+    description:
+      'Production portfolio of SVS Sujal — Full-Stack Software Engineer specializing in React, Django, FastAPI, LLM Agents, pgvector, Computer Vision, AWS CloudWatch, and DevOps.',
+    path: '/',
+  });
+
+  useEffect(() => {
+    if (location.hash) {
+      const targetId = location.hash.slice(1);
+      setTimeout(() => {
+        document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
+      }, 120);
+    }
+  }, [location.hash]);
+
+  if (recruiterMode) {
+    return (
+      <>
+        <RecruiterView />
+        <Contact />
+      </>
+    );
+  }
+
+  return (
+    <main id="main-content" style={{ position: 'relative', zIndex: 10, paddingTop: 64 }}>
+      <Hero />
+      <About />
+      <Skills />
+      <Projects />
+      <Experience />
+      <Education />
+      <BlogPreview />
+      <GitHubStats />
+      <Resume />
+      <Contact />
+    </main>
+  );
+}
+
+function RouteFallback() {
+  return (
+    <div className="section" style={{ paddingTop: 120, minHeight: '70vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div className="glass-card-sm" style={{ padding: '16px 24px', color: 'var(--sakura)', fontWeight: 700 }}>
+        Loading Samurai Module...
+      </div>
+    </div>
+  );
+}
+
 function MainApp() {
+  const { stance } = useStance();
+  const location = useLocation();
+
+  useEffect(() => {
+    trackEvent('page_view', { path: location.pathname || '/' });
+  }, [location.pathname]);
+
   return (
     <>
-      {/* Fullscreen Stance-Reactive Cinematic Background Crossfader */}
+      <a href="#main-content" className="skip-to-content">
+        Skip to main content
+      </a>
+
+      {/* ── Cinematic 3-Realm Cross-Fading Backgrounds ── */}
       <TsushimaBackground />
 
-      {/* Three.js 3D WebGL Falling Momiji Leaves + Stance Physics */}
+      {/* Atmospheric Dark Gradient Overlay */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: -1,
+          background:
+            'radial-gradient(ellipse at center, rgba(12,4,8,0.22) 0%, rgba(8,3,6,0.68) 70%, rgba(5,2,4,0.88) 100%)',
+          pointerEvents: 'none',
+        }}
+      />
+
+      {/* Real-time 3D WebGL Floating Leaves & Stance Physics */}
       <SakuraScene />
 
-      {/* Full-UI Japanese Calligraphy Sumi-e Brush */}
-      <GlobalBrush />
+      {/* Stance-Aware Calligraphic Sumi-e Brush Hover Engine */}
+      <GlobalBrush strokeColor={stance.primary} secondaryColor={stance.secondary} />
 
-      {/* Blossom particle burst on scroll */}
+      {/* Scroll-Triggered Glittering Momiji Particle Trail */}
       <ScrollGlitter />
 
-      {/* ── Left Flank: Sakai War Banner + Resolve Orbs + Ghost Gauge ── */}
+      {/* ── Left & Right Side Interactive HUDs ── */}
       <TsushimaLeftHUD />
-
-      {/* ── Right Flank: Legend Rank + Waypoint Plaques + Kunai ── */}
       <TsushimaRightHUD />
 
-      {/* Sticky Navbar with Tsushima Stance Dial */}
       <Navbar />
 
-      {/* Main Sections */}
-      <main style={{ position: 'relative', zIndex: 1, paddingTop: 64 }}>
-        <Hero />
-        <About />
-        <Skills />
-        <Projects />
-        <Experience />
-        <Education />
-        <GitHubStats />
-        <Resume />
-        <Contact />
-      </main>
+      <div style={{ position: 'relative', zIndex: 10 }}>
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/projects/:slug" element={<ProjectDetailPage />} />
+            <Route path="/blog" element={<BlogListPage />} />
+            <Route path="/blog/:slug" element={<BlogDetailPage />} />
+            <Route path="/analytics" element={<AnalyticsDashboardPage />} />
+            <Route path="*" element={<HomePage />} />
+          </Routes>
+        </Suspense>
+      </div>
+
       <Footer />
       <ChatBot />
+
+      {/* ── Global Command Palette (Ctrl+K / Cmd+K) ── */}
+      <CommandPalette />
+
+      {/* ── PWA Install & Update Notification ── */}
+      <PwaUpdatePrompt />
 
       {/* ── Global Fullscreen File Inspector Popup with OS Window Controls ── */}
       <FileInspectorModal />
@@ -154,14 +236,18 @@ export default function App() {
   }, []);
 
   return (
-    <BackendStatusProvider>
-      <StanceProvider>
-        <FileInspectorProvider>
-          <ThemeContext.Provider value={{ dark, toggle: () => setDark(d => !d) }}>
-            <MainApp />
-          </ThemeContext.Provider>
-        </FileInspectorProvider>
-      </StanceProvider>
-    </BackendStatusProvider>
+    <BrowserRouter>
+      <BackendStatusProvider>
+        <RecruiterModeProvider>
+          <StanceProvider>
+            <FileInspectorProvider>
+              <ThemeContext.Provider value={{ dark, toggle: () => setDark((d) => !d) }}>
+                <MainApp />
+              </ThemeContext.Provider>
+            </FileInspectorProvider>
+          </StanceProvider>
+        </RecruiterModeProvider>
+      </BackendStatusProvider>
+    </BrowserRouter>
   );
 }

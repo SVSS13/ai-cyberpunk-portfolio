@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { FaGithub, FaStar, FaCodeBranch, FaCheckCircle, FaExclamationTriangle, FaLightbulb, FaExternalLinkAlt } from "react-icons/fa";
+import { FaGithub, FaStar, FaCodeBranch, FaCheckCircle, FaExclamationTriangle, FaLightbulb, FaExternalLinkAlt, FaClock } from "react-icons/fa";
+import API from "../services/api";
+import { trackEvent } from "../services/analytics";
 
 const repos = [
   {
@@ -169,10 +171,13 @@ const repos = [
 
 const langColors = {
   Python: "#3776AB",
+  TypeScript: "#3178C6",
   React: "#61DAFB",
   Markdown: "#E8503A",
   HTML: "#E34F26",
   JavaScript: "#F7DF1E",
+  Shell: "#89E051",
+  Code: "#FFB7C5",
 };
 
 const CATEGORIES = ["All", "LLM / Agents", "AI / Vision", "Full-Stack / AI", "DevOps / Tools"];
@@ -181,12 +186,46 @@ const VP = { once: true, amount: 0.05 };
 
 export default function GitHubStats() {
   const [selectedCategory, setSelectedCategory] = useState("All");
-  const totalStars = repos.reduce((a, r) => a + r.stars, 0);
-  const totalForks = repos.reduce((a, r) => a + r.forks, 0);
+  const [liveGithub, setLiveGithub] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    API.get("v1/github/", { _noRetry: true, timeout: 7000 })
+      .then((res) => {
+        if (active && res.data && Array.isArray(res.data.repositories) && res.data.repositories.length > 0) {
+          setLiveGithub(res.data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const mergedRepos = useMemo(() => {
+    if (!liveGithub?.repositories?.length) return repos;
+    const liveMap = new Map(liveGithub.repositories.map((r) => [r.name.toLowerCase(), r]));
+    return repos.map((r) => {
+      const live = liveMap.get(r.name.toLowerCase());
+      if (!live) return r;
+      return {
+        ...r,
+        stars: live.stars,
+        forks: live.forks,
+        language: live.language || r.language,
+        pushed_at: live.pushed_at,
+        liveSynced: true,
+      };
+    });
+  }, [liveGithub]);
+
+  const totalReposCount = liveGithub?.summary?.total_repos || mergedRepos.length;
+  const totalStars = liveGithub?.summary ? liveGithub.summary.total_stars : mergedRepos.reduce((a, r) => a + r.stars, 0);
+  const totalForks = liveGithub?.summary ? liveGithub.summary.total_forks : mergedRepos.reduce((a, r) => a + r.forks, 0);
 
   const filteredRepos = selectedCategory === "All"
-    ? repos
-    : repos.filter(r => r.category === selectedCategory);
+    ? mergedRepos
+    : mergedRepos.filter((r) => r.category === selectedCategory);
 
   return (
     <section id="github" className="section" style={{ width: "100%", maxWidth: "1240px", margin: "0 auto", boxSizing: "border-box" }}>
@@ -214,10 +253,10 @@ export default function GitHubStats() {
       {/* Summary KPI Cards */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "var(--gap)", marginBottom: "24px" }}>
         {[
-          { label: "Active Repositories", value: repos.length, icon: "📁", sub: "Production codebases" },
-          { label: "Total Stars", value: totalStars, icon: "★", sub: "Community stars" },
+          { label: "Public Repositories", value: totalReposCount, icon: "📁", sub: liveGithub ? "Live cached sync" : "Featured codebases" },
+          { label: "Total Stars", value: totalStars, icon: "★", sub: "GitHub @SVSS13" },
           { label: "Total Forks", value: totalForks, icon: "⑂", sub: "Open-source forks" },
-          { label: "Primary Focus", value: "AI & CV", icon: "🧠", sub: "Computer Vision & ML" },
+          { label: "Primary Focus", value: "AI & Cloud", icon: "🧠", sub: "LLM Agents, CV & Full-Stack" },
         ].map((stat, i) => (
           <motion.div
             key={stat.label}
@@ -235,6 +274,67 @@ export default function GitHubStats() {
           </motion.div>
         ))}
       </div>
+
+      {/* Live Cached Language Breakdown & Recent Activity */}
+      {liveGithub && (liveGithub.languages?.length > 0 || liveGithub.recent_activity?.length > 0) && (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))", gap: "var(--gap)", marginBottom: "24px" }}>
+          {liveGithub.languages?.length > 0 && (
+            <div className="glass-card-sm" style={{ padding: "16px 18px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+                <span style={{ fontSize: "0.72rem", fontWeight: 800, color: "var(--sakura)", letterSpacing: "0.08em", textTransform: "uppercase" }}>
+                  Language Distribution (Synced)
+                </span>
+                <span style={{ fontSize: "0.66rem", color: "var(--green)", fontWeight: 700 }}>● 6h Cache Active</span>
+              </div>
+              <div style={{ display: "flex", height: 8, borderRadius: 99, overflow: "hidden", marginBottom: 12, background: "rgba(255,255,255,0.06)" }}>
+                {liveGithub.languages.map((l) => (
+                  <div
+                    key={l.name}
+                    title={`${l.name}: ${l.percentage}%`}
+                    style={{
+                      width: `${l.percentage}%`,
+                      background: langColors[l.name] || "var(--sakura)",
+                    }}
+                  />
+                ))}
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 14px" }}>
+                {liveGithub.languages.slice(0, 6).map((l) => (
+                  <span key={l.name} style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: "0.74rem", color: "var(--text-secondary)" }}>
+                    <span style={{ width: 8, height: 8, borderRadius: "50%", background: langColors[l.name] || "var(--sakura)" }} />
+                    <strong>{l.name}</strong> {l.percentage}%
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {liveGithub.recent_activity?.length > 0 && (
+            <div className="glass-card-sm" style={{ padding: "16px 18px" }}>
+              <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "var(--gold)", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 10, display: "flex", alignItems: "center", gap: 6 }}>
+                <FaClock size={11} /> Recent Public Repository Pushes
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
+                {liveGithub.recent_activity.slice(0, 4).map((act) => (
+                  <a
+                    key={act.repo}
+                    href={act.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackEvent("github_click", { target: act.repo })}
+                    style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, textDecoration: "none", fontSize: "0.78rem", color: "var(--text-secondary)", padding: "4px 8px", borderRadius: 8, background: "rgba(255,255,255,0.03)" }}
+                  >
+                    <strong style={{ color: "var(--text-primary)" }}>{act.repo}</strong>
+                    <span style={{ fontSize: "0.68rem", color: "var(--text-muted)" }}>
+                      {act.language} · {String(act.pushed_at || "").slice(0, 10)}
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Category Filter Pills */}
       <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "24px", alignItems: "center" }}>

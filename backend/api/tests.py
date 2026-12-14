@@ -144,3 +144,146 @@ class ApiEndpointsTestCase(TestCase):
         self.assertIn("transcript", response.data)
         self.assertEqual(response.data["transcript"], "Hello Sujal this is a voice test")
 
+    def test_v1_blog_list_and_detail(self):
+        """Verify GET /api/v1/blog/ and /api/v1/blog/<slug>/ with DB BlogPost CMS."""
+        from .models import BlogPost
+
+        BlogPost.objects.create(
+            title="Test Samurai Architecture",
+            slug="test-samurai-architecture",
+            excerpt="Deep dive into testing.",
+            content="## Overview\nTest body content.",
+            category="AI / LLM Systems",
+            tags=["Django", "pgvector"],
+            reading_time_minutes=4,
+            published=True,
+        )
+        list_res = self.client.get('/api/v1/blog/?category=AI%20/%20LLM%20Systems&q=Samurai')
+        self.assertEqual(list_res.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(list_res.data), 1)
+        self.assertEqual(list_res.data[0]["slug"], "test-samurai-architecture")
+
+        detail_res = self.client.get('/api/v1/blog/test-samurai-architecture/')
+        self.assertEqual(detail_res.status_code, status.HTTP_200_OK)
+        self.assertEqual(detail_res.data["title"], "Test Samurai Architecture")
+
+        missing_res = self.client.get('/api/v1/blog/does-not-exist/')
+        self.assertEqual(missing_res.status_code, status.HTTP_404_NOT_FOUND)
+
+    @patch('api.github.requests.get')
+    def test_v1_github_cached_sync(self, mock_get):
+        """Verify GET /api/v1/github/ caches GitHub API responses and computes language stats."""
+        from unittest.mock import MagicMock
+
+        mock_resp = MagicMock()
+        mock_resp.raise_for_status.return_value = None
+        mock_resp.json.return_value = [
+            {
+                "name": "agent-network",
+                "html_url": "https://github.com/SVSS13/agent-network",
+                "description": "Multi-agent router",
+                "language": "Python",
+                "stargazers_count": 10,
+                "forks_count": 2,
+                "open_issues_count": 0,
+                "fork": False,
+                "pushed_at": "2026-12-14T10:00:00Z",
+            }
+        ]
+        mock_get.return_value = mock_resp
+
+        res1 = self.client.get('/api/v1/github/')
+        self.assertEqual(res1.status_code, status.HTTP_200_OK)
+        self.assertEqual(res1.data["summary"]["total_repos"], 1)
+        self.assertEqual(res1.data["languages"][0]["name"], "Python")
+
+        # Second call should serve from GitHubRepoCache without hitting GitHub API again
+        res2 = self.client.get('/api/v1/github/')
+        self.assertEqual(res2.status_code, status.HTTP_200_OK)
+        self.assertTrue(res2.data["cached"])
+        mock_get.assert_called_once()
+
+    def test_v1_analytics_event_and_admin_protection(self):
+        """Verify analytics event ingestion and admin auth guard on dashboard."""
+        from django.test import override_settings
+        from .models import AnalyticsEvent
+
+        ev_res = self.client.post(
+            '/api/v1/analytics/event/',
+            {
+                "event_type": "project_view",
+                "path": "/projects/agent-network",
+                "target": "agent-network",
+                "referrer": "github.com",
+                "device_category": "desktop",
+            },
+            format='json',
+        )
+        self.assertEqual(ev_res.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(AnalyticsEvent.objects.count(), 1)
+
+        with override_settings(ANALYTICS_ADMIN_KEY="secret-test-key"):
+            unauth = self.client.get('/api/v1/analytics/dashboard/')
+            self.assertEqual(unauth.status_code, status.HTTP_403_FORBIDDEN)
+
+            auth = self.client.get('/api/v1/analytics/dashboard/', HTTP_X_ANALYTICS_KEY="secret-test-key")
+            self.assertEqual(auth.status_code, status.HTTP_200_OK)
+            self.assertEqual(auth.data["summary"]["project_views"], 1)
+            self.assertEqual(auth.data["popular_projects"][0]["target"], "agent-network")
+
+    @patch('api.otp_service.send_verification_email', return_value=True)
+    @patch('api.otp_service.verify_email_address', return_value=(True, "OK", None))
+    @patch('api.otp_service.generate_otp', return_value="654321")
+    def test_v1_contact_otp_cooldown_and_submission(self, _mock_otp, _mock_verify, _mock_send):
+        """Verify DB-backed OTP resend cooldown, verification, and ContactSubmission persistence."""
+        from .models import ContactSubmission
+
+        res1 = self.client.post(
+            '/api/v1/contact/send-otp/',
+            {"name": "Recruiter", "email": "recruiter@example.com"},
+            format='json',
+        )
+        self.assertEqual(res1.status_code, status.HTTP_200_OK)
+        self.assertTrue(res1.data["success"])
+        self.assertEqual(res1.data["cooldown_remaining"], 60)
+
+        # Immediate resend must be blocked by 60s cooldown
+        res_cooldown = self.client.post(
+            '/api/v1/contact/send-otp/',
+            {"name": "Recruiter", "email": "recruiter@example.com"},
+            format='json',
+        )
+        self.assertEqual(res_cooldown.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
+
+        # Verify OTP & deliver message
+        res_verify = self.client.post(
+            '/api/v1/contact/verify-and-send/',
+            {
+                "name": "Recruiter",
+                "email": "recruiter@example.com",
+                "message": "Would love to schedule an interview.",
+                "otp": "654321",
+            },
+            format='json',
+        )
+        self.assertEqual(res_verify.status_code, status.HTTP_200_OK)
+        self.assertTrue(res_verify.data["verified"])
+        self.assertEqual(ContactSubmission.objects.count(), 1)
+
+    @patch('api.views.generate_ai_response')
+    def test_v1_assistant_returns_links(self, mock_ai):
+        """Verify POST /api/v1/assistant/ returns grounded reply and citation links."""
+        mock_ai.return_value = {
+            "answer": "Agent Network achieves 0.975 F1 using pgvector and Gemini.",
+            "confidence": 0.96,
+            "sources": ["portfolio"],
+            "links": [{"label": "Agent Network Case Study", "url": "/projects/agent-network", "internal": True}],
+            "tools_used": ["dsa_search"],
+            "intent": "compound_query",
+        }
+        res = self.client.post('/api/v1/assistant/', {"message": "Tell me about Agent Network"}, format='json')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(res.data["links"]), 1)
+        self.assertEqual(res.data["links"][0]["url"], "/projects/agent-network")
+
+

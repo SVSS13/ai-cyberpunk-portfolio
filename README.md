@@ -229,6 +229,20 @@ PORTFOLIO FULL SYSTEM VERIFICATION SUITE
 
 ---
 
+## ⚔️ Portfolio V2 — Samurai Engineering Edition (New in `Main-v6`)
+
+- **Global Command Palette (`Ctrl+K` / `⌘K`)**: Instant search & navigation across sections, project case studies, skills, blog posts, Tsushima stances, Recruiter Mode, and CV downloads.
+- **Advanced Project Explorer & Case Studies (`/projects/:slug`)**: Category + technology filtering and dedicated 5-tab case studies (Overview, Architecture, Engineering Decisions, Trade-offs & Results, Screenshots & Demo).
+- **Engineering Blog CMS (`/blog` & `/blog/:slug`)**: Managed in Django Admin (`BlogPost`), featuring search, category filters, reading time, auto-generated Table of Contents, copyable code blocks, and related articles.
+- **Cached GitHub Integration (`/api/v1/github/`)**: 6-hour database cache (`GitHubRepoCache`) + `python manage.py sync_github` management command with live language distribution and recent public pushes.
+- **First-Party Privacy-Conscious Analytics (`/analytics`)**: Salted SHA-256 visitor hashing (zero raw IP PII), event ingestion (`POST /api/v1/analytics/event/`), and a protected Admin Insights dashboard (`X-Analytics-Key` or Django staff auth).
+- **Hardened DB-Backed Contact OTP**: Persisted `ContactOTP` (10m expiry, 60s resend cooldown, rate limiting) and `ContactSubmission` Django Admin inbox.
+- **Recruiter Mode & Role-Tailored Resume Lens**: One-click Recruiter Executive Brief plus 3 role-focused CV previews (Full-Stack, Backend/Cloud, AI/ML).
+- **Installable PWA & SEO**: `manifest.webmanifest`, offline-CV Service Worker (`sw.js`), `offline.html`, `robots.txt`, `sitemap.xml`, Open Graph & JSON-LD structured data, code-split Vite chunks, and `prefers-reduced-motion` accessibility.
+- **Environment & API Reference**: See [`backend/.env.example`](backend/.env.example) and [`docs/API_V2.md`](docs/API_V2.md).
+
+---
+
 ## 👤 Author & Contact
 
 **S V S Sujal**  

@@ -13,9 +13,23 @@ from django.http import HttpResponse
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
-from .models import Project, Visitor, ResumeDownload, ChatSession, ChatMessage
-from .serializers import ProjectSerializer, VisitorSerializer
-from .github import get_github_repos
+from .models import (
+    Project,
+    Visitor,
+    ResumeDownload,
+    ChatSession,
+    ChatMessage,
+    BlogPost,
+    AnalyticsEvent,
+    ContactSubmission,
+)
+from .serializers import (
+    ProjectSerializer,
+    VisitorSerializer,
+    BlogPostSerializer,
+    AnalyticsEventSerializer,
+)
+from .github import get_github_repos, get_github_dashboard
 from .ai_engine import generate_ai_response, initialize_agent, send_email_action
 from .email_verifier import verify_email_address
 from .email_utils import send_contact_email
@@ -166,6 +180,7 @@ def chatbot(request):
         "reply": result.get("answer", ""),
         "confidence": result.get("confidence", 0.95),
         "sources": result.get("sources", []),
+        "links": result.get("links", []),
         "tools_used": result.get("tools_used", []),
         "intent": result.get("intent", "general")
     })
@@ -187,11 +202,26 @@ def contact_send_otp(request):
     if not email:
         return Response({"error": "Email address is required."}, status=400)
 
-    success, msg = request_email_otp(name, email)
-    if not success:
-        return Response({"error": msg}, status=400)
+    res = request_email_otp(name, email)
+    if len(res) == 3:
+        success, msg, meta = res
+    else:
+        success, msg = res
+        meta = {}
 
-    return Response({"success": True, "message": msg})
+    if not success:
+        payload = {"error": msg}
+        if meta.get("cooldown_remaining"):
+            payload["cooldown_remaining"] = meta["cooldown_remaining"]
+        return Response(payload, status=429 if meta.get("cooldown_remaining") else 400)
+
+    return Response({
+        "success": True,
+        "message": msg,
+        "expires_in": meta.get("expires_in", 600),
+        "cooldown_remaining": meta.get("cooldown_remaining", 60),
+        "delivery_status": meta.get("delivery_status", "sent"),
+    })
 
 
 @api_view(['POST'])
@@ -216,6 +246,17 @@ def contact_verify_and_send(request):
     success, msg = verify_otp_and_forward_message(name, email, message, otp)
     if not success:
         return Response({"error": msg}, status=400)
+
+    try:
+        AnalyticsEvent.objects.create(
+            event_type="contact_submit",
+            path="/#contact",
+            target="otp_verified",
+            referrer="internal",
+            device_category="desktop",
+        )
+    except Exception:
+        pass
 
     return Response({"success": True, "verified": True, "message": msg})
 
@@ -428,4 +469,233 @@ def transcribe_audio(request):
     except Exception as err:
         logger.error("Audio transcription error: %s", err)
         return Response({"error": f"Failed to transcribe audio: {str(err)}", "status": "error"}, status=500)
+
+
+# =========================================================
+# PORTFOLIO V2 — VERSIONED MODULAR ENDPOINTS (/api/v1/*)
+# =========================================================
+
+DEFAULT_BLOG_POSTS = [
+    {
+        "slug": "building-8-stage-multi-agent-llm-relevance-router",
+        "title": "Building an 8-Stage Multi-Agent LLM Relevance Router with pgvector & Gemini",
+        "excerpt": "How I avoided O(N) LLM costs across 40 enterprise agents using Redis Lua token buckets, SHA-256 dedupe, pgvector HNSW retrieval, batched Gemini judging, and 8 deterministic safety validators — reaching 0.975 F1 at ~$0.0004/post.",
+        "content": "## Architecture\nAn 8-stage routing funnel narrows 40 enterprise agents to <=25 via tag index UNION pgvector HNSW before one batched Gemini LLM judge call.\n\n## Results\nReached 0.975 F1 vs 0.824 embeddings-only baseline (in-sample, 160 labels) at ~$0.000375/post and 4.63 ms p50 HNSW query latency.",
+        "category": "AI / LLM Systems",
+        "tags": ["FastAPI", "PostgreSQL", "pgvector", "Gemini", "Redis"],
+        "reading_time_minutes": 7,
+        "featured": True,
+        "published": True,
+        "related_project_slug": "agent-network",
+        "seo_description": "8-stage multi-agent LLM relevance routing with pgvector HNSW and Gemini.",
+        "published_at": "2026-12-13",
+    },
+    {
+        "slug": "grounding-local-ollama-linux-hardware-agent",
+        "title": "Grounding a Local-Only Ollama Hardware Agent with Zero Hallucinations",
+        "excerpt": "Designing a privacy-first Linux hardware Q&A assistant on 127.0.0.1 using static-argv read-only tools (shell=False), parse-time PII redaction, and a numeric grounding verifier.",
+        "content": "## Core Principle\nThe machine is ground truth; the LLM is strictly an interpreter of typed tool envelopes.\n\n## Measured Evaluation\n88.2% strict pass, 100% grounded accuracy, 0% hallucinations (in-sample) with 148 offline + 3 live tests and 212 fuzz tests.",
+        "category": "Local AI & Safety",
+        "tags": ["Ollama", "Python", "Linux", "FastAPI", "Security"],
+        "reading_time_minutes": 6,
+        "featured": True,
+        "published": True,
+        "related_project_slug": "linux-hardware-assistant",
+        "seo_description": "Privacy-first local Linux hardware Q&A chatbot powered by Ollama qwen3:4b.",
+        "published_at": "2026-12-14",
+    },
+    {
+        "slug": "cloud-observability-anomaly-detection-aws-cloudwatch",
+        "title": "Production Pipeline Observability: 10-Minute Anomaly Detection with AWS CloudWatch & SQL",
+        "excerpt": "Lessons from engineering automated healthcare batch-job telemetry dashboards, scheduled stall detectors, and stuck-job trend diagnostics combining MySQL, PostgreSQL, and AWS CloudWatch Logs.",
+        "content": "## Correlating SQL State & CloudWatch Logs\nScheduled 10-minute checks compare relational pipeline status against CloudWatch heartbeats to proactively detect silent stalls.",
+        "category": "Cloud & Observability",
+        "tags": ["AWS CloudWatch", "MySQL", "PostgreSQL", "Observability"],
+        "reading_time_minutes": 5,
+        "featured": False,
+        "published": True,
+        "related_project_slug": "ai-cyberpunk-portfolio",
+        "seo_description": "Automated batch pipeline anomaly detection with AWS CloudWatch and SQL.",
+        "published_at": "2026-11-28",
+    },
+]
+
+
+@api_view(['GET'])
+def v1_blog_list(request):
+    """List published engineering blog posts with optional category and search query filters."""
+    category = (request.GET.get("category") or "").strip()
+    query = (request.GET.get("q") or "").strip().lower()
+
+    qs = BlogPost.objects.filter(published=True)
+    if qs.exists():
+        if category and category.lower() != "all":
+            qs = qs.filter(category__iexact=category)
+        posts = BlogPostSerializer(qs, many=True).data
+    else:
+        posts = list(DEFAULT_BLOG_POSTS)
+        if category and category.lower() != "all":
+            posts = [p for p in posts if p["category"].lower() == category.lower()]
+
+    if query:
+        posts = [
+            p for p in posts
+            if query in f"{p.get('title', '')} {p.get('excerpt', '')} {' '.join(p.get('tags') or [])}".lower()
+        ]
+
+    return Response(posts)
+
+
+@api_view(['GET'])
+def v1_blog_detail(request, slug):
+    """Retrieve a single published engineering blog post by slug."""
+    post = BlogPost.objects.filter(slug=slug, published=True).first()
+    if post:
+        return Response(BlogPostSerializer(post).data)
+
+    for fallback in DEFAULT_BLOG_POSTS:
+        if fallback["slug"] == slug:
+            return Response(fallback)
+
+    return Response({"error": "Article not found."}, status=404)
+
+
+@api_view(['GET'])
+def v1_github_dashboard(request):
+    """Cached GitHub integration endpoint (6h TTL) with repos, languages, and recent activity."""
+    force = request.GET.get("refresh") == "1" and bool(request.user and request.user.is_staff)
+    data = get_github_dashboard(force_sync=force)
+    return Response(data)
+
+
+@api_view(['POST'])
+def v1_analytics_event(request):
+    """
+    Privacy-conscious first-party analytics ingestion.
+    Hashes IP with SECRET_KEY salt (never stores raw IP PII in AnalyticsEvent).
+    """
+    import hashlib
+    from django.conf import settings
+
+    serializer = AnalyticsEventSerializer(data=request.data)
+    if not serializer.is_valid():
+        return Response({"error": "Invalid analytics payload.", "details": serializer.errors}, status=400)
+
+    raw_ip = request.META.get("HTTP_X_FORWARDED_FOR", request.META.get("REMOTE_ADDR", ""))
+    ip_part = raw_ip.split(",")[0].strip() if raw_ip else "anon"
+    salt = getattr(settings, "SECRET_KEY", "portfolio-salt") or "portfolio-salt"
+    visitor_hash = hashlib.sha256(f"{salt}:{ip_part}".encode("utf-8")).hexdigest()[:24]
+
+    serializer.save(visitor_hash=visitor_hash)
+    return Response({"recorded": True}, status=201)
+
+
+def _is_analytics_admin(request) -> bool:
+    import hmac
+    from django.conf import settings
+
+    if getattr(request, "user", None) and request.user.is_authenticated and request.user.is_staff:
+        return True
+
+    configured_key = (getattr(settings, "ANALYTICS_ADMIN_KEY", "") or "").strip()
+    provided_key = (
+        request.headers.get("X-Analytics-Key")
+        or request.GET.get("key")
+        or ""
+    ).strip()
+
+    if configured_key and provided_key:
+        return hmac.compare_digest(configured_key, provided_key)
+
+    return False
+
+
+@api_view(['GET'])
+def v1_analytics_dashboard(request):
+    """
+    Protected admin analytics dashboard aggregating:
+    - Daily & monthly visits
+    - Popular pages & popular projects
+    - CV downloads & contact conversions
+    - Referral sources & device categories
+    """
+    if not _is_analytics_admin(request):
+        return Response(
+            {"error": "Admin authentication required. Provide X-Analytics-Key or sign in as Django staff."},
+            status=403,
+        )
+
+    from datetime import timedelta
+    from django.utils import timezone
+    from django.db.models import Count
+    from django.db.models.functions import TruncDate
+
+    now = timezone.now()
+    last_30d = now - timedelta(days=30)
+    last_14d = now - timedelta(days=14)
+
+    events_30d = AnalyticsEvent.objects.filter(created_at__gte=last_30d)
+    total_page_views = events_30d.filter(event_type="page_view").count() + Visitor.objects.filter(visited_at__gte=last_30d).count()
+    total_project_views = events_30d.filter(event_type="project_view").count()
+    total_blog_views = events_30d.filter(event_type="blog_view").count()
+    total_cv_downloads = events_30d.filter(event_type="cv_download").count() + ResumeDownload.objects.filter(downloaded_at__gte=last_30d).count()
+    total_contact_clicks = events_30d.filter(event_type="contact_click").count()
+    total_contact_submits = events_30d.filter(event_type="contact_submit").count() + ContactSubmission.objects.filter(created_at__gte=last_30d).count()
+    total_github_clicks = events_30d.filter(event_type="github_click").count()
+
+    daily_qs = (
+        AnalyticsEvent.objects.filter(created_at__gte=last_14d, event_type="page_view")
+        .annotate(day=TruncDate("created_at"))
+        .values("day")
+        .annotate(count=Count("id"))
+        .order_by("day")
+    )
+    daily_visits = [{"date": str(row["day"]), "visits": row["count"]} for row in daily_qs]
+
+    popular_pages = list(
+        events_30d.filter(event_type="page_view")
+        .values("path")
+        .annotate(count=Count("id"))
+        .order_by("-count")[:8]
+    )
+    popular_projects = list(
+        events_30d.filter(event_type="project_view")
+        .exclude(target="")
+        .values("target")
+        .annotate(count=Count("id"))
+        .order_by("-count")[:8]
+    )
+    referrals = list(
+        events_30d.values("referrer")
+        .annotate(count=Count("id"))
+        .order_by("-count")[:8]
+    )
+    devices = list(
+        events_30d.values("device_category")
+        .annotate(count=Count("id"))
+        .order_by("-count")
+    )
+
+    conversion_rate = round((total_contact_submits / max(1, total_page_views)) * 100, 2)
+
+    return Response({
+        "period": "last_30_days",
+        "summary": {
+            "total_visits": total_page_views,
+            "unique_visitors_30d": events_30d.exclude(visitor_hash="").values("visitor_hash").distinct().count(),
+            "project_views": total_project_views,
+            "blog_views": total_blog_views,
+            "cv_downloads": total_cv_downloads,
+            "contact_clicks": total_contact_clicks,
+            "contact_submissions": total_contact_submits,
+            "github_clicks": total_github_clicks,
+            "contact_conversion_pct": conversion_rate,
+        },
+        "daily_visits": daily_visits,
+        "popular_pages": popular_pages,
+        "popular_projects": popular_projects,
+        "referrals": referrals,
+        "devices": devices,
+    })
+
 

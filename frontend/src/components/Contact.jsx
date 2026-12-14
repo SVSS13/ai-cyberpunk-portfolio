@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import API from "../services/api";
+import { trackEvent } from "../services/analytics";
 import profilePhoto from "../assets/profile.png";
 
 const contactInfo = [
@@ -19,6 +20,20 @@ export default function Contact() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [infoMsg, setInfoMsg] = useState("");
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [otpExpiresIn, setOtpExpiresIn] = useState(0);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const t = setInterval(() => setResendCooldown((c) => Math.max(0, c - 1)), 1000);
+    return () => clearInterval(t);
+  }, [resendCooldown]);
+
+  useEffect(() => {
+    if (otpExpiresIn <= 0) return;
+    const t = setInterval(() => setOtpExpiresIn((c) => Math.max(0, c - 1)), 1000);
+    return () => clearInterval(t);
+  }, [otpExpiresIn]);
 
   const handleChange = (e) => {
     setErrorMsg("");
@@ -45,9 +60,15 @@ export default function Contact() {
       });
       if (res.data?.success) {
         setInfoMsg(`A 6-digit verification code was sent to ${formData.email}. Please check your inbox or spam folder.`);
+        setResendCooldown(res.data?.cooldown_remaining ?? 60);
+        setOtpExpiresIn(res.data?.expires_in ?? 600);
+        trackEvent("contact_click", { target: "otp_requested" });
         setStep(2);
       }
     } catch (err) {
+      if (err.response?.data?.cooldown_remaining) {
+        setResendCooldown(err.response.data.cooldown_remaining);
+      }
       const errText = err.response?.data?.error || "Failed to send verification code. Please check for typos.";
       setErrorMsg(errText);
     } finally {
@@ -68,7 +89,10 @@ export default function Contact() {
     try {
       const res = await API.post("contact/verify-and-send/", formData);
       if (res.data?.success) {
+        trackEvent("contact_submit", { target: "otp_verified" });
         setStep(3);
+        setOtpExpiresIn(0);
+        setResendCooldown(0);
         setFormData({ name: "", email: "", message: "", otp: "" });
       }
     } catch (err) {
@@ -80,6 +104,7 @@ export default function Contact() {
   };
 
   const handleResendOtp = async () => {
+    if (resendCooldown > 0 || loading) return;
     setLoading(true);
     setErrorMsg("");
     setInfoMsg("");
@@ -89,9 +114,14 @@ export default function Contact() {
         email: formData.email,
       });
       if (res.data?.success) {
+        setResendCooldown(res.data?.cooldown_remaining ?? 60);
+        setOtpExpiresIn(res.data?.expires_in ?? 600);
         setInfoMsg("A fresh 6-digit code has been sent to your email.");
       }
     } catch (err) {
+      if (err.response?.data?.cooldown_remaining) {
+        setResendCooldown(err.response.data.cooldown_remaining);
+      }
       setErrorMsg(err.response?.data?.error || "Failed to resend code.");
     } finally {
       setLoading(false);
@@ -314,6 +344,11 @@ export default function Contact() {
                   />
                   <span style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "4px", display: "block", wordBreak: "break-all" }}>
                     Sent to: <strong>{formData.email}</strong>
+                    {otpExpiresIn > 0 && (
+                      <span style={{ color: "var(--gold)", marginLeft: 8, fontWeight: 700 }}>
+                        · Expires in {Math.floor(otpExpiresIn / 60)}:{String(otpExpiresIn % 60).padStart(2, "0")}
+                      </span>
+                    )}
                   </span>
                 </div>
 
@@ -325,8 +360,21 @@ export default function Contact() {
                   <button type="button" onClick={() => setStep(1)} style={{ background: "none", border: "none", color: "var(--text-muted)", fontSize: "0.75rem", cursor: "pointer", textDecoration: "underline", padding: "4px 0" }}>
                     ← Edit details
                   </button>
-                  <button type="button" onClick={handleResendOtp} disabled={loading} style={{ background: "none", border: "none", color: "var(--sakura)", fontSize: "0.75rem", cursor: "pointer", fontWeight: 700, padding: "4px 0" }}>
-                    Resend Code 🔄
+                  <button
+                    type="button"
+                    onClick={handleResendOtp}
+                    disabled={loading || resendCooldown > 0}
+                    style={{
+                      background: "none",
+                      border: "none",
+                      color: resendCooldown > 0 ? "var(--text-muted)" : "var(--sakura)",
+                      fontSize: "0.75rem",
+                      cursor: resendCooldown > 0 ? "not-allowed" : "pointer",
+                      fontWeight: 700,
+                      padding: "4px 0",
+                    }}
+                  >
+                    {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend Code 🔄"}
                   </button>
                 </div>
               </motion.form>

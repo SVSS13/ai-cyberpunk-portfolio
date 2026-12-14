@@ -1,0 +1,24 @@
+{
+  "name": "SVS Sujal — Samurai Engineering Portfolio V2",
+  "short_name": "SVS Portfolio",
+  "description": "Production portfolio of SVS Sujal — Full-Stack, Cloud, DevOps & AI Systems Engineer.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#080306",
+  "theme_color": "#080306",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

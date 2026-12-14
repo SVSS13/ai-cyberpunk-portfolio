@@ -307,6 +307,27 @@ def index_explicit_data():
     bloom.add_many(identifiers)
 
 
+def index_blog_posts():
+    """Index published BlogPost entries from the database into the RAG inverted index."""
+    try:
+        from .models import BlogPost
+        engine = get_search_engine()
+        posts = BlogPost.objects.filter(published=True)
+        for post in posts:
+            content = f"{post.title} {post.excerpt} {post.category} {' '.join(post.tags or [])} {post.content[:800]}"
+            engine.add_document(
+                doc_id=f"blog_{post.slug}",
+                content=content,
+                metadata={
+                    "title": post.title,
+                    "url": f"/blog/{post.slug}",
+                    "source_type": "blog",
+                },
+            )
+    except Exception:
+        pass
+
+
 def build_complete_index(resume_text: str = None):
     """
     Build complete search index.
@@ -314,6 +335,7 @@ def build_complete_index(resume_text: str = None):
     """
     index_explicit_data()
     index_portfolio_projects()
+    index_blog_posts()
     
     if resume_text:
         index_resume_text(resume_text)
