@@ -4,22 +4,15 @@ import { FaDownload, FaFilePdf, FaBolt, FaGithub, FaLinkedin, FaEnvelope, FaPhon
 import { useRecruiterMode } from "../context/RecruiterModeContext";
 import { useFileInspector } from "../context/FileInspectorContext";
 import { PROJECTS_DATA } from "../data/projectsData";
-import { trackEvent } from "../services/analytics";
-import resumePdf from "../assets/resume.pdf";
+import { downloadCv } from "../utils/cvDownload";
 import profilePhoto from "../assets/profile.png";
 
 export default function RecruiterView() {
   const { toggleRecruiterMode } = useRecruiterMode();
   const { openFile, openAtsModal } = useFileInspector();
 
-  const handleDownload = () => {
-    trackEvent("cv_download", { target: "recruiter_mode" });
-    const link = document.createElement("a");
-    link.href = resumePdf || "/resume.pdf";
-    link.download = "SVS_Sujal_CV.pdf";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+  const handleDownload = async () => {
+    await downloadCv({ source: "recruiter_mode" });
   };
 
   return (
@@ -61,7 +54,7 @@ export default function RecruiterView() {
               S V S Sujal — Full-Stack, Cloud &amp; AI Systems Engineer
             </h1>
             <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem", lineHeight: 1.65, marginTop: 6, maxWidth: 820 }}>
-              Technology Intern at <strong>Exdion Health</strong> (Feb 2026 – Present) &amp; B.Tech CSE senior at <strong>Dayananda Sagar University</strong> (CGPA 7.85, Grad Oct 2026). Production expertise in React/Vite, Django, FastAPI, LLM Agents (Gemini, Ollama, pgvector), Computer Vision (YOLOv8, OpenCV), AWS CloudWatch, Docker, and PostgreSQL/MySQL.
+              Technology Intern at <strong>Exdion Health</strong> (Feb 2026 – Present) &amp; B.Tech CSE senior at <strong>Dayananda Sagar University</strong> (CGPA 7.85, Grad Oct 28, 2026). Production expertise in React 19/Vite/TypeScript, Django 5.2 &amp; DRF, FastAPI, Recharts, LLM Agents (Gemini, Ollama, pgvector), Computer Vision (YOLOv8, OpenCV), AWS (CloudWatch Logs Insights, S3, EC2, Cognito, Secrets Manager), Gunicorn, Docker, and PostgreSQL/MySQL.
             </p>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 14 }}>
               <button onClick={handleDownload} className="btn-primary" style={{ fontSize: "0.8rem", padding: "9px 18px" }}>

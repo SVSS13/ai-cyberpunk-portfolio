@@ -4,9 +4,9 @@ import { TypeAnimation } from "react-type-animation";
 import { useStance } from "../context/StanceContext";
 import { useFileInspector } from "../context/FileInspectorContext";
 import { useBackendStatus } from "../context/BackendStatusContext";
-import resumePdf from "../assets/resume.pdf";
 import API from "../services/api";
 import { FaDownload, FaFileAlt, FaBriefcase, FaGraduationCap, FaEnvelope, FaBolt } from "react-icons/fa";
+import { downloadCv } from "../utils/cvDownload";
 import profilePhoto from "../assets/profile.png";
 
 function Clock() {
@@ -75,19 +75,7 @@ export default function Hero() {
   }, [isOnline, dynamicAts]);
 
   const handleDownloadResume = async () => {
-    try {
-      await API.post("resume-download/");
-    } catch (e) {
-      console.warn("Resume tracking error:", e);
-    }
-    const downloadUrl = resumePdf || "/resume.pdf";
-    const link = document.createElement("a");
-    link.href = downloadUrl;
-    link.download = "SVS_Sujal_CV.pdf";
-    link.target = "_blank";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    await downloadCv({ source: "hero" });
   };
 
   const onMouseMove = (e) => {
@@ -309,12 +297,12 @@ export default function Hero() {
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "5px" }}>
                 {[
-                  "Computer Vision",
-                  "YOLOv8 & PyTorch",
-                  "Agentic AI",
-                  "React 19",
-                  "Django REST",
-                  "Docker & AWS",
+                  "React 19 & TS",
+                  "Django & DRF",
+                  "FastAPI",
+                  "LLM Agents",
+                  "YOLOv8 & OpenCV",
+                  "AWS & Docker",
                 ].map((skill) => (
                   <span
                     key={skill}

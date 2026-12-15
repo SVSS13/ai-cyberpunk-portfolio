@@ -45,9 +45,22 @@
     <h1>⛩️ You&apos;re Currently Offline</h1>
     <p>No active internet connection was detected, but SVS Sujal&apos;s verified CV PDF is cached locally for offline viewing.</p>
     <div class="actions">
-      <a href="/cv.pdf" class="primary" download="SVS_Sujal_CV.pdf">📄 Open / Download Offline CV</a>
+      <a id="offline-cv-link" href="/cv.pdf" class="primary" download="SVS_SUJAL_CV.pdf">📄 Open / Download Offline CV</a>
       <button class="ghost" onclick="window.location.reload()">Retry Connection</button>
     </div>
   </div>
+  <script>
+    (function () {
+      var link = document.getElementById("offline-cv-link");
+      if (!link) return;
+      function buildName() {
+        var d = new Date();
+        function p(n) { return String(n).padStart(2, "0"); }
+        return "SVS_SUJAL_CV_" + d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "_" + p(d.getHours()) + "-" + p(d.getMinutes()) + "-" + p(d.getSeconds()) + ".pdf";
+      }
+      link.download = buildName();
+      link.addEventListener("click", function () { link.download = buildName(); });
+    })();
+  </script>
 </body>
 </html>

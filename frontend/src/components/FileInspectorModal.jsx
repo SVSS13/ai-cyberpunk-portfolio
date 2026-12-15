@@ -16,6 +16,7 @@ import ReactMarkdown from 'react-markdown';
 import { useFileInspector, DEFAULT_FILES } from '../context/FileInspectorContext';
 import { useStance } from '../context/StanceContext';
 import PDFCanvasViewer from './PDFCanvasViewer';
+import { downloadCv, getCvDownloadFilename } from '../utils/cvDownload';
 
 export default function FileInspectorModal() {
   const {
@@ -413,9 +414,13 @@ export default function FileInspectorModal() {
               {activeFile?.downloadUrl && (
                 <a
                   href={activeFile.downloadUrl}
-                  download={activeFile.downloadName || 'document.pdf'}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  download={activeFile.id === 'cv' ? getCvDownloadFilename() : (activeFile.downloadName || 'document.pdf')}
+                  onClick={(e) => {
+                    if (activeFile.id === 'cv') {
+                      e.preventDefault();
+                      downloadCv({ source: 'file_inspector' });
+                    }
+                  }}
                   className="btn-primary"
                   style={{
                     fontSize: '0.72rem',
@@ -596,6 +601,7 @@ export default function FileInspectorModal() {
               <PDFCanvasViewer
                 fileUrl={activeFile.url}
                 fileName={activeFile.downloadName}
+                isCv={activeFile.id === 'cv'}
                 onSwitchToMarkdown={() => setSelectedTabId('cv_summary')}
               />
             ) : (

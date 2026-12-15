@@ -30,7 +30,7 @@ const education = [
     logo: adityaBirlaLogo,
     title: "Class X — Secondary School (CBSE)",
     institute: "Aditya Birla Public School",
-    location: "Karnataka, India",
+    location: "Adityanagar, Karnataka",
     duration: "2012 – 2020",
     score: "72%",
     description: "Built strong academic foundations in science, mathematics, and computing while actively developing leadership and analytical interests.",
@@ -42,7 +42,7 @@ const certifications = [
   {
     id: "nasa-space-apps",
     title: "Galactic Problem Solver",
-    issuer: "NASA Space Apps Challenge 2024",
+    issuer: "NASA Space Apps Challenge 2024 / ISRO",
     icon: "🚀",
     badge: "Verified NASA Honor",
     hasPdfs: false,

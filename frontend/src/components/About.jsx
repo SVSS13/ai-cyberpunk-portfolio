@@ -73,10 +73,10 @@ export default function About() {
                 Who I Am
               </p>
               <p style={{ fontSize: "0.95rem", color: "var(--text-secondary)", lineHeight: 1.8, marginBottom: "16px" }}>
-                I'm an AI Engineer and Full-Stack Developer with strong expertise in Computer Vision, Machine Learning, Scalable Backend Systems, DevOps, and Full-Stack Architecture.
+                I'm a Full-Stack &amp; Cloud Software Engineer with production expertise across responsive frontend development (React 19, Vite, TypeScript), backend microservices (Django &amp; DRF, FastAPI, Node.js), AI/ML computer vision (YOLOv8, OpenCV), and LLM agent systems (Gemini, Ollama, pgvector).
               </p>
               <p style={{ fontSize: "0.95rem", color: "var(--text-secondary)", lineHeight: 1.8, marginBottom: "16px" }}>
-                I specialize in creating scalable applications, automation workflows, and intelligent systems using React, Django, Python, Docker, Jenkins, and Machine Learning frameworks.
+                I specialize in architecting automated telemetry pipelines, scheduled anomaly detection engines, and AWS cloud observability systems (CloudWatch Logs Insights, S3, EC2, Cognito, Docker, Jenkins, PostgreSQL, MySQL) delivered through Agile Scrum sprint cycles.
               </p>
               <p style={{ fontSize: "0.95rem", color: "var(--text-secondary)", lineHeight: 1.8 }}>
                 I enjoy combining technical expertise with leadership, communication, and problem-solving skills to deliver impactful digital experiences.
@@ -99,7 +99,7 @@ export default function About() {
                 </p>
                 {[
                   ["📍", "Bengaluru, India"],
-                  ["🎓", "B.E. Computing Science, DSU (2022-2026)"],
+                  ["🎓", "B.Tech in CSE, DSU (2022 – Oct 2026 | CGPA: 7.85)"],
                   ["📧", "svss.officia13@gmail.com"],
                   ["📱", "+91 8105115505"],
                   ["⚡", "Available for opportunities"],

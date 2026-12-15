@@ -1,9 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import resumePdf from "../assets/resume.pdf";
-import API from "../services/api";
 import { useFileInspector } from "../context/FileInspectorContext";
-import { trackEvent } from "../services/analytics";
+import { downloadCv } from "../utils/cvDownload";
 import { FaEye, FaDownload, FaBolt, FaCheckCircle } from "react-icons/fa";
 
 const VP = { once: true, amount: 0.05 };
@@ -22,7 +20,6 @@ const RESUME_VARIANTS = [
       "Exdion Health: 3-pass adaptive CloudWatch Logs Insights engine & hourly/6-hour S3 trend snapshot schedulers",
       "Portfolio V2: React 19 + Three.js + Django REST + PWA + OTP contact gateway",
     ],
-    downloadFilename: "SVS_Sujal_FullStack_CV.pdf",
   },
   {
     id: "backend_cloud",
@@ -36,7 +33,6 @@ const RESUME_VARIANTS = [
       "Agent Network: 8-stage async fan-out funnel, AES-256-GCM cookies, 4.6 ms p50 HNSW search",
       "Certified: TechA Linux Foundation (QR Verified) & Practical Jenkins CI/CD (Infosys Springboard)",
     ],
-    downloadFilename: "SVS_Sujal_Backend_Cloud_CV.pdf",
   },
   {
     id: "ai_ml",
@@ -50,7 +46,6 @@ const RESUME_VARIANTS = [
       "Local Linux Hardware Q&A: 100% grounded, 0% hallucinations, 148 offline + 3 live tests",
       "Aerial Object Detection (99% MobileNetV2 accuracy) & Pothole Detection Capstone",
     ],
-    downloadFilename: "SVS_Sujal_AI_ML_CV.pdf",
   },
 ];
 
@@ -60,21 +55,8 @@ export default function Resume() {
 
   const activeVariant = RESUME_VARIANTS.find((v) => v.id === selectedVariantId) || RESUME_VARIANTS[0];
 
-  const handleDownload = async (filename = "SVS_Sujal_CV.pdf") => {
-    trackEvent("cv_download", { target: selectedVariantId });
-    try {
-      await API.post("resume-download/");
-    } catch (e) {
-      console.warn("Resume tracking error:", e);
-    }
-    const downloadUrl = resumePdf || "/resume.pdf";
-    const link = document.createElement("a");
-    link.href = downloadUrl;
-    link.download = filename;
-    link.target = "_blank";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+  const handleDownload = async () => {
+    await downloadCv({ source: `resume_${selectedVariantId}` });
   };
 
   return (
@@ -265,10 +247,10 @@ export default function Resume() {
             </button>
             <button
               className="btn-ghost"
-              onClick={() => handleDownload(activeVariant.downloadFilename)}
+              onClick={handleDownload}
               style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 6, borderColor: "rgba(126,200,160,0.4)", color: "var(--green)" }}
             >
-              <FaDownload /> Download CV ({activeVariant.label.split(" ")[0]} Copy)
+              <FaDownload /> Download CV (PDF)
             </button>
           </div>
         </motion.div>

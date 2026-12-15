@@ -22,7 +22,7 @@ import { useFileInspector } from "../context/FileInspectorContext";
 import { useStance, STANCES } from "../context/StanceContext";
 import { useRecruiterMode } from "../context/RecruiterModeContext";
 import { trackEvent } from "../services/analytics";
-import resumePdf from "../assets/resume.pdf";
+import { downloadCv } from "../utils/cvDownload";
 
 const SKILLS_INDEX = [
   "React.js (React 19) & Vite",
@@ -106,15 +106,9 @@ export default function CommandPalette() {
     }
   };
 
-  const triggerDownloadCv = () => {
+  const triggerDownloadCv = async () => {
     closePalette();
-    trackEvent("cv_download", { target: "command_palette" });
-    const link = document.createElement("a");
-    link.href = resumePdf || "/resume.pdf";
-    link.download = "SVS_Sujal_CV.pdf";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    await downloadCv({ source: "command_palette" });
   };
 
   const allItems = useMemo(() => {
@@ -131,7 +125,7 @@ export default function CommandPalette() {
     ];
 
     const actionItems = [
-      { id: "act-cv-download", group: "Quick Actions", label: "Download Updated CV (PDF)", hint: "SVS_Sujal_CV.pdf", icon: <FaDownload />, action: triggerDownloadCv },
+      { id: "act-cv-download", group: "Quick Actions", label: "Download Updated CV (PDF)", hint: "SVS_SUJAL_CV_DateTime.pdf", icon: <FaDownload />, action: triggerDownloadCv },
       { id: "act-cv-inspect", group: "Quick Actions", label: "Inspect CV in Fullscreen Viewer", hint: "PDF.js Canvas", icon: <FaFilePdf />, action: () => { closePalette(); openFile("cv"); } },
       { id: "act-ats", group: "Quick Actions", label: "Run Live Neural ATS CV Audit", hint: "ATS Score", icon: <FaBolt />, action: () => { closePalette(); openAtsModal(); } },
       {

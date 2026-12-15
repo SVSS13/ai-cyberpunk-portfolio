@@ -10,8 +10,9 @@ import {
   FaArrowsAltH,
   FaLayerGroup,
 } from 'react-icons/fa';
+import { downloadCv, getCvDownloadFilename } from '../utils/cvDownload';
 
-export default function PDFCanvasViewer({ fileUrl, fileName, onSwitchToMarkdown }) {
+export default function PDFCanvasViewer({ fileUrl, fileName, isCv = false, onSwitchToMarkdown }) {
   const containerRef = useRef(null);
   const scrollWrapperRef = useRef(null);
   const [numPages, setNumPages] = useState(0);
@@ -448,7 +449,13 @@ export default function PDFCanvasViewer({ fileUrl, fileName, onSwitchToMarkdown 
           </a>
           <a
             href={resolvedUrl}
-            download={fileName || 'SVS_Sujal_CV.pdf'}
+            download={isCv || !fileName || /cv|resume/i.test(fileName) ? getCvDownloadFilename() : fileName}
+            onClick={(e) => {
+              if (isCv || !fileName || /cv|resume/i.test(fileName)) {
+                e.preventDefault();
+                downloadCv({ source: 'pdf_viewer' });
+              }
+            }}
             className="btn-primary"
             style={{ fontSize: '0.68rem', padding: '3px 10px', display: 'flex', alignItems: 'center', gap: 4, textDecoration: 'none' }}
           >

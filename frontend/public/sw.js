@@ -1,5 +1,5 @@
 /* Portfolio V2 Service Worker — Static & Offline CV Caching (Never Caches Admin/Contact APIs) */
-const CACHE_NAME = "svs-portfolio-v2-static-1";
+const CACHE_NAME = "svs-portfolio-v2-static-2";
 const PRECACHE_ASSETS = [
   "/",
   "/offline.html",
