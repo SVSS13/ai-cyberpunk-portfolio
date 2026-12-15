@@ -320,6 +320,11 @@ class ApiEndpointsTestCase(TestCase):
                     self.assertTrue(len(view_res.data["image_b64"]) > 100)
                     self.assertIn("no-store", view_res["Cache-Control"])
                     self.assertIn("noindex", view_res["X-Robots-Tag"])
+                    # Verify server-side PII redaction masked the target pixel region
+                    rendered = Image.open(io.BytesIO(base64.b64decode(view_res.data["image_b64"]))).convert("RGB")
+                    if slug == "btech-degree":
+                        px = rendered.getpixel((int(600 * 0.55), int(800 * 0.325)))
+                        self.assertLess(sum(px), 180)
 
                 # GET must be rejected (POST-only view)
                 get_res = self.client.get('/api/credentials/academic/class-10/view/')

@@ -174,7 +174,7 @@ export default function Education() {
         Education & <span className="neon-gold">Certifications</span>
       </motion.h2>
       <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", marginBottom: "22px", marginTop: "-8px" }}>
-        Click any institution card with the <span style={{ color: "var(--gold)", fontWeight: 700 }}>Verified Original</span> badge to inspect the official certificate in protected view-only mode (downloads &amp; screenshots disabled).
+        Click any institution card with the <span style={{ color: "var(--gold)", fontWeight: 700 }}>Verified Original</span> badge to inspect the official certificate via the <span style={{ color: "var(--sakura)", fontWeight: 600 }}>Privacy Spotlight Vault</span> (sensitive IDs redacted server-side · downloads &amp; screenshots restricted).
       </p>
 
       {/* Timeline */}

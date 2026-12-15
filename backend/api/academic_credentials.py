@@ -78,6 +78,98 @@ ACADEMIC_DOCUMENTS = {
 
 SUPPORTED_EXTENSIONS = (".b64", ".webp", ".jpg", ".jpeg", ".png")
 
+# Normalized (x1, y1, x2, y2, label) server-side PII redaction rectangles per document.
+# Applied via Pillow BEFORE pixels ever leave the server so sensitive government IDs,
+# DOB, parents' names, and QR/barcodes are never transmitted in any form.
+PII_REDACTION_BOXES = {
+    "btech-degree": [
+        # USN: ENG22CS0426 (keeps 'bearing USN:' visible)
+        (0.493, 0.313, 0.608, 0.340, "USN PROTECTED"),
+    ],
+    "btech-transcript": [
+        # University Seat No.: ENG22CS0426
+        (0.214, 0.181, 0.345, 0.200, "USN PROTECTED"),
+    ],
+    "class-12": [
+        # Top-left certificate serial no (172936)
+        (0.088, 0.068, 0.242, 0.098, "PROTECTED"),
+        # Top-right SATS No
+        (0.770, 0.048, 0.935, 0.068, "PROTECTED"),
+        # Left QR code
+        (0.095, 0.130, 0.214, 0.214, "QR HIDDEN"),
+        # Mother's Name value
+        (0.210, 0.382, 0.390, 0.405, "PROTECTED"),
+        # Father's Name value
+        (0.210, 0.420, 0.415, 0.443, "PROTECTED"),
+        # Top-right Register No value
+        (0.790, 0.378, 0.925, 0.408, "PROTECTED"),
+        # Barcode under Register No
+        (0.695, 0.417, 0.922, 0.451, "BARCODE HIDDEN"),
+        # Register No column inside marks table (all 6 rows)
+        (0.285, 0.502, 0.365, 0.708, "REG NO"),
+        # Bottom-center micro serial no (072936)
+        (0.456, 0.802, 0.555, 0.822, "PROTECTED"),
+    ],
+    "class-10": [
+        # Top-edge micro batch code (4001658)
+        (0.155, 0.000, 0.228, 0.014, ""),
+        # Top-left S.No. (0321659)
+        (0.220, 0.046, 0.358, 0.075, "PROTECTED"),
+        # Top-right Regn.No.
+        (0.785, 0.047, 0.960, 0.072, "PROTECTED"),
+        # Roll No.
+        (0.168, 0.316, 0.282, 0.338, "PROTECTED"),
+        # Mother's Name
+        (0.218, 0.350, 0.352, 0.372, "PROTECTED"),
+        # Father's / Guardian's Name
+        (0.310, 0.388, 0.480, 0.412, "PROTECTED"),
+        # Date of Birth (digits + words)
+        (0.198, 0.422, 0.625, 0.444, "DOB PROTECTED"),
+    ],
+}
+
+
+def _apply_pii_redactions(base: Image.Image, slug: str) -> Image.Image:
+    """Mask sensitive identity fields server-side before watermarking/encoding."""
+    boxes = PII_REDACTION_BOXES.get(slug)
+    if not boxes:
+        return base
+
+    w, h = base.size
+    overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(overlay)
+
+    for x1_r, y1_r, x2_r, y2_r, label in boxes:
+        x1, y1 = int(w * x1_r), int(h * y1_r)
+        x2, y2 = int(w * x2_r), int(h * y2_r)
+        box_w = max(1, x2 - x1)
+        box_h = max(1, y2 - y1)
+
+        # Solid obsidian shield with subtle gold border
+        draw.rounded_rectangle(
+            [(x1, y1), (x2, y2)],
+            radius=min(6, box_h // 4),
+            fill=(16, 8, 12, 255),
+            outline=(212, 175, 55, 220),
+            width=max(1, min(2, box_h // 14)),
+        )
+
+        # Centered label only when box has enough room
+        if box_w >= 48 and box_h >= 16:
+            lbl_size = max(9, min(14, int(box_h * 0.46)))
+            lbl_font = _load_font(lbl_size)
+            tb = draw.textbbox((0, 0), label, font=lbl_font)
+            tw, th = tb[2] - tb[0], tb[3] - tb[1]
+            if tw <= box_w - 6 and th <= box_h - 4:
+                draw.text(
+                    (x1 + (box_w - tw) // 2, y1 + (box_h - th) // 2 - 1),
+                    label,
+                    font=lbl_font,
+                    fill=(255, 215, 140, 235),
+                )
+
+    return Image.alpha_composite(base, overlay)
+
 
 def _candidate_directories() -> list[Path]:
     """Return ordered list of private directories to search for secret files."""
@@ -159,6 +251,9 @@ def _bake_watermark(raw_bytes: bytes, slug: str, viewer_fingerprint: str) -> tup
 
     with Image.open(io.BytesIO(raw_bytes)) as src:
         base = src.convert("RGBA")
+
+    # Apply server-side PII redaction masks before diagonal watermarking
+    base = _apply_pii_redactions(base, slug)
 
     w, h = base.size
 
