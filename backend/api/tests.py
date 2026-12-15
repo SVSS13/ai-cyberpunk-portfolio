@@ -298,26 +298,28 @@ class ApiEndpointsTestCase(TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             buf = io.BytesIO()
             Image.new("RGB", (600, 800), color=(240, 235, 220)).save(buf, format="WEBP")
-            (Path(tmpdir) / "class10_marksheet.b64").write_text(
-                base64.b64encode(buf.getvalue()).decode("ascii"),
-                encoding="utf-8",
-            )
+            sample_b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+            (Path(tmpdir) / "class10_marksheet.b64").write_text(sample_b64, encoding="utf-8")
+            (Path(tmpdir) / "btech_degree.b64").write_text(sample_b64, encoding="utf-8")
+            (Path(tmpdir) / "btech_transcript.b64").write_text(sample_b64, encoding="utf-8")
 
             with patch.dict("os.environ", {"ACADEMIC_CREDENTIALS_DIR": tmpdir}):
                 status_res = self.client.get('/api/credentials/academic/status/')
                 self.assertEqual(status_res.status_code, status.HTTP_200_OK)
                 docs = status_res.data["documents"]
                 self.assertTrue(docs["class-10"]["available"])
-                self.assertIn("btech-degree", docs)
+                self.assertTrue(docs["btech-degree"]["available"])
+                self.assertTrue(docs["btech-transcript"]["available"])
 
                 # View endpoint returns watermarked WebP payload with strict no-store headers
-                view_res = self.client.post('/api/credentials/academic/class-10/view/')
-                self.assertEqual(view_res.status_code, status.HTTP_200_OK)
-                self.assertEqual(view_res.data["mime_type"], "image/webp")
-                self.assertTrue(view_res.data["viewed_at"].endswith("IST"))
-                self.assertTrue(len(view_res.data["image_b64"]) > 100)
-                self.assertIn("no-store", view_res["Cache-Control"])
-                self.assertIn("noindex", view_res["X-Robots-Tag"])
+                for slug in ("class-10", "btech-degree", "btech-transcript"):
+                    view_res = self.client.post(f'/api/credentials/academic/{slug}/view/')
+                    self.assertEqual(view_res.status_code, status.HTTP_200_OK)
+                    self.assertEqual(view_res.data["mime_type"], "image/webp")
+                    self.assertTrue(view_res.data["viewed_at"].endswith("IST"))
+                    self.assertTrue(len(view_res.data["image_b64"]) > 100)
+                    self.assertIn("no-store", view_res["Cache-Control"])
+                    self.assertIn("noindex", view_res["X-Robots-Tag"])
 
                 # GET must be rejected (POST-only view)
                 get_res = self.client.get('/api/credentials/academic/class-10/view/')

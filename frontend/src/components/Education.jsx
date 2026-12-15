@@ -11,19 +11,26 @@ import adityaBirlaLogo from "../assets/aditya_birla_logo.png";
 const education = [
   {
     docSlug: "btech-degree",
-    docLabel: "Original B.Tech Degree",
+    docLabel: "Degree Certificate & Transcript",
+    documents: [
+      { slug: "btech-degree", label: "Degree Certificate", icon: "🎓" },
+      { slug: "btech-transcript", label: "Official Transcript (Sem I–VIII)", icon: "📜" },
+    ],
     logo: dsuLogo,
     title: "B.Tech in Computer Science & Engineering",
     institute: "Dayananda Sagar University",
     location: "Bengaluru, India",
     duration: "2022 – Oct 2026 (Grad: Oct 28)",
-    score: "CGPA: 7.85",
-    description: "Specializing in Cloud Observability, Backend Pipeline Engineering, Artificial Intelligence, Automated Anomaly Detection, and Scalable Full-Stack Systems.",
+    score: "CGPA: 7.85 · Distinction",
+    description: "First Class with Distinction (VIII Sem SGPA: 10.00). Specializing in Cloud Observability, Backend Pipeline Engineering, Artificial Intelligence, Automated Anomaly Detection, and Scalable Full-Stack Systems.",
     current: true,
   },
   {
     docSlug: "class-12",
     docLabel: "Original Class XII Marksheet",
+    documents: [
+      { slug: "class-12", label: "Original Class XII Marksheet", icon: "📄" },
+    ],
     logo: narayanaLogo,
     title: "Class XII — Senior Secondary (State Board)",
     institute: "The Narayana Institutions",
@@ -36,6 +43,9 @@ const education = [
   {
     docSlug: "class-10",
     docLabel: "Original Class X Marksheet",
+    documents: [
+      { slug: "class-10", label: "Original Class X Marksheet", icon: "📄" },
+    ],
     logo: adityaBirlaLogo,
     title: "Class X — Secondary School (CBSE)",
     institute: "Aditya Birla Public School",
@@ -110,9 +120,10 @@ export default function Education() {
   const { openAtsModal, openCertModal } = useFileInspector();
   const [selectedDoc, setSelectedDoc] = useState(null);
   const [docAvailability, setDocAvailability] = useState({
+    "btech-degree": true,
+    "btech-transcript": true,
     "class-12": true,
     "class-10": true,
-    "btech-degree": false,
   });
 
   useEffect(() => {
@@ -123,20 +134,24 @@ export default function Education() {
         const docs = res.data.documents;
         setDocAvailability({
           "btech-degree": Boolean(docs["btech-degree"]?.available),
+          "btech-transcript": Boolean(docs["btech-transcript"]?.available),
           "class-12": Boolean(docs["class-12"]?.available),
           "class-10": Boolean(docs["class-10"]?.available),
         });
       })
       .catch(() => {
-        // Keep optimistic defaults for Class X & XII while backend wakes up
+        // Keep optimistic defaults while backend wakes up
       });
     return () => {
       active = false;
     };
   }, []);
 
-  const handleOpenAcademicDoc = (edu) => {
-    setSelectedDoc(edu);
+  const handleOpenAcademicDoc = (edu, initialSlug = null) => {
+    setSelectedDoc({
+      ...edu,
+      initialSlug: initialSlug || edu.documents?.[0]?.slug || edu.docSlug,
+    });
   };
 
   return (
@@ -176,7 +191,8 @@ export default function Education() {
         }} />
 
         {education.map((edu, i) => {
-          const isDocAvailable = Boolean(docAvailability[edu.docSlug]);
+          const availableDocs = (edu.documents || []).filter((d) => Boolean(docAvailability[d.slug]));
+          const isDocAvailable = availableDocs.length > 0;
           return (
             <motion.div
               key={edu.title}
@@ -291,24 +307,56 @@ export default function Education() {
                       <span className="tag tag-gold">{edu.score}</span>
                     </div>
                     {isDocAvailable ? (
-                      <span
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "6px",
-                          fontSize: "0.73rem",
-                          fontWeight: 700,
-                          color: "#FFD700",
-                          background: "rgba(255, 215, 0, 0.1)",
-                          border: "1px solid rgba(255, 215, 0, 0.36)",
-                          borderRadius: "8px",
-                          padding: "4px 11px",
-                        }}
-                      >
-                        <FaLock style={{ fontSize: "0.66rem" }} />
-                        <span>View Verified Original</span>
-                        <FaEye style={{ fontSize: "0.72rem", opacity: 0.9 }} />
-                      </span>
+                      <div style={{ display: "flex", gap: "7px", flexWrap: "wrap", alignItems: "center" }}>
+                        {edu.documents.length > 1 ? (
+                          edu.documents.map((docBtn) => (
+                            <button
+                              key={docBtn.slug}
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleOpenAcademicDoc(edu, docBtn.slug);
+                              }}
+                              style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "6px",
+                                fontSize: "0.72rem",
+                                fontWeight: 700,
+                                color: "#FFD700",
+                                background: "rgba(255, 215, 0, 0.1)",
+                                border: "1px solid rgba(255, 215, 0, 0.36)",
+                                borderRadius: "8px",
+                                padding: "4px 10px",
+                                cursor: "pointer",
+                              }}
+                            >
+                              <FaLock style={{ fontSize: "0.62rem" }} />
+                              <span>{docBtn.icon} {docBtn.label.replace(" (Sem I–VIII)", "")}</span>
+                              <FaEye style={{ fontSize: "0.7rem", opacity: 0.9 }} />
+                            </button>
+                          ))
+                        ) : (
+                          <span
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: "6px",
+                              fontSize: "0.73rem",
+                              fontWeight: 700,
+                              color: "#FFD700",
+                              background: "rgba(255, 215, 0, 0.1)",
+                              border: "1px solid rgba(255, 215, 0, 0.36)",
+                              borderRadius: "8px",
+                              padding: "4px 11px",
+                            }}
+                          >
+                            <FaLock style={{ fontSize: "0.66rem" }} />
+                            <span>View Verified Original</span>
+                            <FaEye style={{ fontSize: "0.72rem", opacity: 0.9 }} />
+                          </span>
+                        )}
+                      </div>
                     ) : (
                       <span
                         style={{

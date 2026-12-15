@@ -28,19 +28,29 @@ IST = timezone(timedelta(hours=5, minutes=30))
 logger = logging.getLogger(__name__)
 
 # Registry of supported academic credentials.
-# Adding btech_degree.b64 to Render Secret Files later automatically unlocks
-# the B.Tech Degree card with zero code changes.
+# Managed via Render Secret Files (/etc/secrets/*.b64) or local gitignored private_credentials/.
 ACADEMIC_DOCUMENTS = {
     "btech-degree": {
         "slug": "btech-degree",
         "stem": "btech_degree",
         "env_key": "ACADEMIC_CRED_BTECH_DEGREE_B64",
-        "title": "B.Tech in Computer Science & Engineering — Degree Certificate",
-        "short_label": "Original B.Tech Degree",
+        "title": "B.Tech in Computer Science & Engineering — Official Degree Certificate",
+        "short_label": "Degree Certificate",
         "issuer": "Dayananda Sagar University (DSU), Bengaluru",
-        "year": "2022 – Oct 2026 (Grad: Oct 28)",
-        "score": "CGPA: 7.85",
-        "coming_soon_note": "Original degree certificate will be unlocked after graduation (Oct 28, 2026).",
+        "year": "Conferred 28 Oct 2026 (2022 – 2026)",
+        "score": "CGPA: 7.85 · First Class with Distinction",
+        "coming_soon_note": "Original B.Tech Degree Certificate (Dayananda Sagar University).",
+    },
+    "btech-transcript": {
+        "slug": "btech-transcript",
+        "stem": "btech_transcript",
+        "env_key": "ACADEMIC_CRED_BTECH_TRANSCRIPT_B64",
+        "title": "B.Tech in Computer Science & Engineering — Official Transcript (Sem I–VIII)",
+        "short_label": "Official Transcript (Sem I–VIII)",
+        "issuer": "Dayananda Sagar University (DSU), Bengaluru",
+        "year": "Oct 2022 – Jun 2026 · 8 Semesters",
+        "score": "CGPA: 7.85 · VIII Sem SGPA: 10.00 · Distinction",
+        "coming_soon_note": "Official 8-Semester B.Tech Transcript (Dayananda Sagar University).",
     },
     "class-12": {
         "slug": "class-12",

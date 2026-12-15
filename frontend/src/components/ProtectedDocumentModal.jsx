@@ -27,6 +27,14 @@ import API from "../services/api";
  */
 export default function ProtectedDocumentModal({ docItem, onClose }) {
   const canvasRef = useRef(null);
+  const docList = docItem?.documents?.length
+    ? docItem.documents
+    : docItem?.docSlug
+      ? [{ slug: docItem.docSlug, label: docItem.docLabel || docItem.title, icon: "📄" }]
+      : [];
+  const [activeSlug, setActiveSlug] = useState(
+    docItem?.initialSlug || docList[0]?.slug || null
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [comingSoonNote, setComingSoonNote] = useState(null);
@@ -35,6 +43,22 @@ export default function ProtectedDocumentModal({ docItem, onClose }) {
   const [curtainReason, setCurtainReason] = useState(null);
   const [securityToast, setSecurityToast] = useState(null);
   const [canvasReady, setCanvasReady] = useState(false);
+
+  // Sync activeSlug whenever a different card or initialSlug is opened
+  useEffect(() => {
+    if (!docItem) {
+      setActiveSlug(null);
+      return;
+    }
+    const nextSlug =
+      docItem.initialSlug ||
+      docItem.documents?.[0]?.slug ||
+      docItem.docSlug ||
+      null;
+    setActiveSlug(nextSlug);
+    setZoom(1.0);
+    setCurtainReason(null);
+  }, [docItem]);
 
   const triggerSecurityWarning = useCallback((msg, activateCurtain = false) => {
     setSecurityToast(msg);
@@ -104,8 +128,9 @@ export default function ProtectedDocumentModal({ docItem, onClose }) {
     img.src = objectUrl;
   }, []);
 
-  const fetchDocument = useCallback(async () => {
-    if (!docItem?.docSlug) return;
+  const fetchDocument = useCallback(async (slugToFetch) => {
+    const slug = slugToFetch || activeSlug;
+    if (!slug) return;
     setLoading(true);
     setError(null);
     setComingSoonNote(null);
@@ -113,7 +138,7 @@ export default function ProtectedDocumentModal({ docItem, onClose }) {
     clearCanvas();
 
     try {
-      const res = await API.post(`credentials/academic/${docItem.docSlug}/view/`);
+      const res = await API.post(`credentials/academic/${slug}/view/`);
       const data = res.data;
       setDocMeta({
         title: data.title,
@@ -145,17 +170,16 @@ export default function ProtectedDocumentModal({ docItem, onClose }) {
         );
       }
     }
-  }, [docItem, clearCanvas, paintToCanvas]);
+  }, [activeSlug, clearCanvas, paintToCanvas]);
 
   useEffect(() => {
-    if (!docItem) return;
+    if (!docItem || !activeSlug) return;
     setZoom(1.0);
-    setCurtainReason(null);
-    fetchDocument();
+    fetchDocument(activeSlug);
     return () => {
       clearCanvas();
     };
-  }, [docItem, fetchDocument, clearCanvas]);
+  }, [docItem, activeSlug, fetchDocument, clearCanvas]);
 
   // Scoped anti-screenshot, anti-print, and focus-loss curtain guards
   // ONLY mounted while ProtectedDocumentModal is open!
@@ -502,6 +526,57 @@ export default function ProtectedDocumentModal({ docItem, onClose }) {
             </div>
           </div>
 
+          {/* Document Switcher Tabs (e.g., B.Tech Degree Certificate + Official Transcript) */}
+          {docList.length > 1 && (
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                padding: "9px 18px",
+                background: "rgba(255, 255, 255, 0.025)",
+                borderBottom: "1px solid rgba(255, 183, 197, 0.14)",
+                flexWrap: "wrap",
+              }}
+            >
+              {docList.map((tab) => {
+                const isActive = tab.slug === activeSlug;
+                return (
+                  <button
+                    key={tab.slug}
+                    onClick={() => {
+                      if (tab.slug !== activeSlug) {
+                        setActiveSlug(tab.slug);
+                      }
+                    }}
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "6px",
+                      padding: "6px 14px",
+                      borderRadius: "9px",
+                      fontSize: "0.76rem",
+                      fontWeight: 700,
+                      cursor: "pointer",
+                      transition: "all 0.18s ease",
+                      background: isActive
+                        ? "linear-gradient(135deg, rgba(255, 215, 0, 0.22), rgba(204, 34, 51, 0.26))"
+                        : "rgba(255, 255, 255, 0.04)",
+                      border: isActive
+                        ? "1px solid rgba(255, 215, 0, 0.65)"
+                        : "1px solid rgba(255, 183, 197, 0.18)",
+                      color: isActive ? "#FFD700" : "var(--text-secondary)",
+                      boxShadow: isActive ? "0 0 14px rgba(255, 215, 0, 0.16)" : "none",
+                    }}
+                  >
+                    <span>{tab.icon}</span>
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           {/* Security Notice Strip */}
           <div
             style={{
@@ -607,7 +682,7 @@ export default function ProtectedDocumentModal({ docItem, onClose }) {
                   {error}
                 </p>
                 <button
-                  onClick={fetchDocument}
+                  onClick={() => fetchDocument(activeSlug)}
                   className="btn-primary"
                   style={{ fontSize: "0.78rem", padding: "8px 16px" }}
                 >
