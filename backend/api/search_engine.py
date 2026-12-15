@@ -213,9 +213,9 @@ def index_explicit_data():
             "doc_id": "profile_skills",
             "content": """
                 S V S Sujal skills: Python, Java, C, R, TypeScript, JavaScript programming languages.
-                Web development: React.js, Vite, Django, FastAPI, Node.js, HTML5, CSS3, RESTful APIs, State Management.
+                Web development: React.js (React 19), Vite, TypeScript, Django & Django REST Framework (DRF), FastAPI, Node.js, HTML5, CSS3, RESTful APIs, Recharts & SVG.
                 AI, ML & LLM Agents: Gemini, Ollama (qwen3:4b), Groq LLM API, LLM Agents & Tool Calling, Vector Search (pgvector HNSW), Grounding Verifiers, YOLOv8, OpenCV, Scikit-Learn, Deep Learning (CNN, MobileNetV2), Anomaly Detection Engines, MATLAB.
-                DevOps & Cloud: AWS (CloudWatch Logs & Metrics, EC2), Docker, Jenkins, GitHub Actions, CI/CD Automation, Linux/Unix Bash, Ansible, Nginx, Redis, Cloudflare Pages, Render, Telemetry.
+                DevOps & Cloud: AWS (CloudWatch Logs Insights & Metrics, S3, EC2, Cognito, Secrets Manager), Docker, Jenkins, GitHub Actions, CI/CD Automation, Linux/Unix Bash, Gunicorn, Nginx, Ansible, Redis, Cloudflare Pages, Render, Telemetry.
                 Databases: PostgreSQL (pgvector), MySQL, MongoDB, SQL Optimization.
                 Agile: Scrum, XP, Lean, Kanban, KPI Tracking, Software Architecture.
                 Languages: Telugu, English, Kannada, Hindi (fluent), Japanese (intermediate).
@@ -260,13 +260,14 @@ def index_explicit_data():
             "content": """
                 S V S Sujal experience and certifications:
                 Technology Intern at Exdion Health (Exdion Solutions), Bengaluru (Feb 2026 - Present):
-                - ExdionCode: Automated data monitoring pipelines with MySQL and AWS CloudWatch Logs.
-                - Anomaly Detection Engine: 10-minute automated batch health checks.
-                - Stuck Job Trends Analytics: Diagnostic pipeline failure timeline visualization.
-                - CASH: PostgreSQL and AWS CloudWatch backend data ingestion and claims telemetry.
+                - Unified Multi-Pipeline Observability Portal: React 19 + Vite 7, Django 5.2 + DRF, 51+ routes / 37 REST endpoints, Dockerized Gunicorn/Nginx, Recharts LTTB-downsampled trend charts, streaming CSV/Excel exports, AWS Cognito (RS256 JWKS) httpOnly cookie auth with silent 401 refresh-queue replay.
+                - ExdionCode Monitoring & Stuck-Jobs Trend Engine: multi-schema MySQL (dynamic per-client schema discovery, Fernet-encrypted credentials), AWS CloudWatch / S3 dashboards, stuck-job anomaly drill-downs across 16 ECS/Lambda/Glue stages, APScheduler hourly S3 JSON trend snapshots (15-day retention, LRU cache).
+                - CASH Multi-Tenant Claims & Anomaly Analytics: multi-tenant PostgreSQL with parallel ThreadPoolExecutor fan-out, 6-hour IST S3 snapshot schedulers, per-invoice CloudWatch log lookups for invoice-denial classifications (STP, Manual, Partial), ETL pipeline audits, clustered error patterns.
+                - Adaptive CloudWatch Logs Insights & S3 Telemetry: 3-pass adaptive density-chunked Logs Insights engine (boto3, 5x exponential backoff, min-heap stream merging up to 100K log events) and ActivityTrackingMiddleware flushing gzipped JSONL API latency/error telemetry to S3 for a 5-tab Admin Monitor.
+                - Production Workload Migration Architecture & Security Audit: DEV/STG/PROD EC2 migration impact analysis, pre-migration defect discovery (unauthenticated S3 log views bypassing DRF auth, hardcoded DEV log groups/Cognito prefixes, unpooled PostgreSQL TCP connections, missing 401 interceptors), pipeline-aware connection manager and VPC/SSM routing roadmap.
                 
                 Certifications: Galactic Problem Solver (NASA Space Apps Challenge 2024), TechA Linux Foundation Certification (Infosys Springboard - Linux Bash Scripting & Shell Programming with QR verification at https://verify.onwingspan.com), Practical Jenkins CI/CD Certification (Infosys Springboard), Scrum Foundation: Scrum in Action (Infosys Springboard), MATLAB Onramp 100% Verified (MathWorks Training - Image Processing with MATLAB & Onramp), Product Management Simulation (Electronic Arts / Forage).
-                Skills: Cloud Observability, AWS CloudWatch, Anomaly Detection, Python, SQL, Docker, Jenkins, AI Engineering, Computer Vision, Full-Stack Development, Agile/Scrum.
+                Skills: Cloud Observability, AWS CloudWatch Logs Insights, AWS S3, Cognito, Secrets Manager, Anomaly Detection, Python, SQL, Docker, Gunicorn, Jenkins, AI Engineering, Computer Vision, Full-Stack Development, Agile/Scrum.
             """,
             "metadata": {
                 "title": "Experience & Certifications",

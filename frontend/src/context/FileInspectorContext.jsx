@@ -20,7 +20,7 @@ export const DEFAULT_FILES = {
     url: resumePdf || '/cv.pdf',
     downloadUrl: resumePdf || '/cv.pdf',
     downloadName: 'SVS_Sujal_CV.pdf',
-    size: '309 KB',
+    size: '315 KB',
     date: '2026',
     author: 'SVS Sujal',
     activeTab: 'pdf_view',
@@ -48,9 +48,9 @@ Full-Stack & Cloud Software Engineer with production expertise across responsive
 ---
 
 ## 02. Technical Skills Matrix
-- **Full-Stack Web & Frontend**: React.js, Vite, JavaScript (ES6+), HTML5, CSS3, Django, FastAPI, Node.js, RESTful APIs, State Management
+- **Full-Stack Web & Frontend**: React.js (React 19), Vite, TypeScript, JavaScript (ES6+), HTML5, CSS3, Django & DRF, FastAPI, Node.js, RESTful APIs, Recharts & SVG
 - **AI, ML & Computer Vision**: Machine Learning (Scikit-Learn), YOLOv8, OpenCV, Deep Learning (CNN, MobileNetV2), Anomaly Detection Engines, Groq LLM API, Gemini, Ollama, LLM Agents & Tool Calling, Vector Search (pgvector)
-- **Cloud, DevOps & Observability**: AWS (CloudWatch Logs & Metrics, EC2), Docker, Jenkins, CI/CD Automation, Linux/Unix Bash, Ansible, Nginx, Redis, Cloudflare Pages, Render, Telemetry
+- **Cloud, DevOps & Observability**: AWS (CloudWatch Logs Insights & Metrics, S3, EC2, Cognito, Secrets Manager), Docker, Jenkins, CI/CD Automation, Linux/Unix Bash, Gunicorn, Nginx, Ansible, Redis, Cloudflare Pages, Render, Telemetry
 - **Databases & Agile Management**: PostgreSQL, MySQL, MongoDB, SQL Optimization, Agile Methodology, Scrum Framework, Sprint Delivery, KPI Tracking, Software Architecture
 
 ---
@@ -58,10 +58,11 @@ Full-Stack & Cloud Software Engineer with production expertise across responsive
 ## 03. Production Engineering Experience [Enterprise Cloud & Telemetry Pipelines]
 ### Exdion Health (Exdion Solutions) — Technology Intern
 *Feb 2026 – Present | Bengaluru, India*
-- • **ExdionCode (AI Medical Coding & Pipeline Observability Platform)**: Engineered automated full-stack telemetry dashboards combining MySQL database status and AWS CloudWatch Logs to monitor real-time patient visit batch workflows and data throughput in Agile sprint cycles.
-- • **Anomaly Detection Engine**: Developed a scheduled monitoring service executing automated pipeline health checks every 10 minutes across data ingestion stages to proactively detect, flag, and alert on stalled batch jobs.
-- • **Stuck Job Trends Analytics**: Built a diagnostic sub-module capturing historical pipeline failure timelines, tracking bottleneck KPIs and accelerating incident triage time for mission-critical healthcare workflows.
-- • **CASH (Healthcare Claims Assurance Service)**: Designed backend data ingestion pipelines and REST endpoints utilizing PostgreSQL and AWS CloudWatch for high-volume financial transaction verification and auditability.
+- • **Unified Multi-Pipeline Observability Portal**: Built and maintained a full-stack monitoring platform (React 19 + Vite 7, Django 5.2 + DRF, 51+ routes / 37 REST endpoints, Dockerized Gunicorn/Nginx) serving ExdionCode and CASH healthcare pipelines—featuring Recharts LTTB-downsampled trend charts, streaming CSV/Excel exports, and AWS Cognito (RS256 JWKS) httpOnly cookie auth with silent 401 refresh-queue replay in Agile Scrum sprints.
+- • **ExdionCode Monitoring & Stuck-Jobs Trend Engine**: Engineered multi-schema MySQL (dynamic per-client schema discovery, Fernet-encrypted credentials) and AWS CloudWatch / S3 dashboards tracking real-time patient visit workflows, stage-level stuck-job anomaly drill-downs across 16 ECS/Lambda/Glue stages, and an APScheduler service capturing hourly S3 JSON trend snapshots (15-day retention, LRU cache) to accelerate incident triage KPIs.
+- • **CASH Multi-Tenant Claims & Anomaly Analytics**: Developed backend query engines and dashboards across multi-tenant PostgreSQL (parallel ThreadPoolExecutor fan-out), 6-hour IST S3 snapshot schedulers, and per-invoice CloudWatch log lookups to monitor invoice-denial classifications (STP, Manual, Partial), ETL pipeline audits, and clustered error patterns.
+- • **Adaptive CloudWatch Logs Insights & S3 Telemetry**: Built a 3-pass adaptive density-chunked CloudWatch Logs Insights engine (boto3, 5x exponential backoff, min-heap stream merging up to 100K log events) and an ActivityTrackingMiddleware flushing gzipped JSONL API latency/error telemetry to S3 for a 5-tab Admin Monitor.
+- • **Production Workload Migration Architecture & Security Audit**: Led end-to-end repository architecture discovery and DEV/STG/PROD EC2 migration impact analysis—uncovering critical pre-migration defects (unauthenticated S3 log views bypassing DRF auth, hardcoded DEV log groups/Cognito prefixes, unpooled PostgreSQL TCP connections, missing 401 interceptors) and designing a pipeline-aware connection manager and VPC/SSM routing roadmap.
 
 ---
 
@@ -150,7 +151,7 @@ Full-Stack & Cloud Software Engineer with production expertise across responsive
 - 💻 **Software Engineer / Backend Developer**: **98% Match**
   - *Matches*: Python, PostgreSQL, MySQL, REST APIs, Query Optimization, Django/Flask
 - ☁️ **Cloud & Observability Engineer**: **100% Match**
-  - *Matches*: AWS CloudWatch Logs, Metrics, Anomaly Detection, Stuck Job Trends, Telemetry
+  - *Matches*: AWS CloudWatch Logs Insights, S3, Cognito, Anomaly Detection, Stuck-Job Trends, Telemetry
 - 🤖 **AI & Computer Vision Engineer**: **96% Match**
   - *Matches*: OpenCV, Scikit-Learn, MATLAB Engine API, Machine Learning Classifiers
 - 🚀 **DevOps & CI/CD Engineer**: **94% Match**
@@ -161,7 +162,7 @@ Full-Stack & Cloud Software Engineer with production expertise across responsive
 ## 🛡️ Authenticity & Credentials Verification Proof
 1. **Domain Provenance**: \`sujalsvs.in\` actively routed with TLS 1.3 encryption and automated GitHub Actions CI/CD release provenance.
 2. **6 Accredited Certificates**: Verifiable credentials from NASA Space Apps Challenge, Infosys Springboard (with QR Code verification), MathWorks Training, and Electronic Arts / Forage.
-3. **Quantifiable Production Outcomes**: Verifiable 10-minute automated scheduled checks, stuck-job trend tracking, and multi-database health pipelines at Exdion Health.
+3. **Quantifiable Production Outcomes**: Verifiable hourly (ExdionCode) and 6-hour IST (CASH) S3 trend snapshots, 16-stage stuck-job drill-downs, and multi-tenant MySQL/PostgreSQL observability at Exdion Health.
 4. **Deterministic Contact Architecture**: Clean hyperlinking and plain-text fallbacks for ATS indexing bots.
 
 ---

@@ -27,12 +27,12 @@ TARGET_ROLES = {
     "software_engineer": {
         "title": "Full-Stack Software Engineer / Backend Developer",
         "weight": 0.30,
-        "keywords": ["python", "django", "fastapi", "node.js", "react.js", "vite", "javascript", "restful", "api", "docker", "git", "linux", "backend", "full-stack", "state management", "postgresql", "mysql", "microservices", "redis"]
+        "keywords": ["python", "django", "drf", "fastapi", "node.js", "react.js", "vite", "typescript", "javascript", "recharts", "restful", "api", "docker", "git", "linux", "backend", "full-stack", "state management", "postgresql", "mysql", "microservices", "redis"]
     },
     "cloud_observability": {
         "title": "Cloud & Observability Engineer",
         "weight": 0.30,
-        "keywords": ["aws", "cloudwatch", "logs", "metrics", "ec2", "telemetry", "anomaly detection", "pipeline", "monitoring", "jenkins", "docker", "ansible", "linux", "ci/cd", "nginx", "redis", "cloudflare pages", "render"]
+        "keywords": ["aws", "cloudwatch", "logs insights", "logs", "metrics", "s3", "ec2", "cognito", "secrets manager", "gunicorn", "telemetry", "anomaly detection", "pipeline", "monitoring", "jenkins", "docker", "ansible", "linux", "ci/cd", "nginx", "redis", "cloudflare pages", "render"]
     },
     "ai_engineer": {
         "title": "AI, LLM Agents & Computer Vision Engineer",
@@ -83,8 +83,8 @@ def get_pdf_metadata():
     if not pdf_path.is_file():
         return {
             "found": False,
-            "sha256": "7cac77c38fe4cfe4bbd0705dadee0adacb8f3549c288f1d4dfc8882004484ff1",
-            "size_bytes": 316674,
+            "sha256": "79c69579dec37a85f1eef63879e5d021271b744dcca9d220be757319dd0ec0a8",
+            "size_bytes": 322256,
             "pages": 1,
             "text": _get_explicit_resume_text()
         }
@@ -240,8 +240,8 @@ def calculate_ats_score(resume_text: str = None, job_description: str = None) ->
 
         key_strengths = ai_eval.get("key_strengths", [
             "100% parseable single-column ATS architecture with standard section headers",
-            "Production experience at Exdion Health with tangible monitoring metrics (10-minute automated health checks)",
-            "High keyword density for AWS CloudWatch, Backend Pipelines, SQL, Docker, and Jenkins",
+            "Production experience at Exdion Health delivering a unified React 19 + Django 5.2/DRF observability portal (51+ routes / 37 REST endpoints), 16-stage stuck-job drill-downs, hourly & 6-hour S3 snapshots, and a 3-pass CloudWatch Logs Insights engine",
+            "High keyword density for AWS (CloudWatch Logs Insights, S3, EC2, Cognito, Secrets Manager), Django/DRF, React 19, TypeScript, Recharts, PostgreSQL/MySQL, Gunicorn, Docker, and Jenkins",
             "Live portfolio domain (sujalsvs.in) and 6 verified professional certificates integrated with cryptographic authenticity proof"
         ])
         
@@ -288,8 +288,8 @@ def calculate_ats_score(resume_text: str = None, job_description: str = None) ->
         key_strengths = [
             "100% parseable standard single-column ATS architecture with zero complex tables or unreadable graphic traps",
             "Live portfolio domain (sujalsvs.in) and 6 verified professional certificates integrated with cryptographic authenticity proof",
-            "Production experience highlighted at Exdion Health with tangible monitoring metrics (10-minute automated health checks, stuck job trends)",
-            "High keyword density for AWS CloudWatch, Backend Pipelines, SQL (PostgreSQL/MySQL), Docker, and Jenkins"
+            "Production experience at Exdion Health delivering a unified React 19 + Django 5.2/DRF observability portal (51+ routes / 37 REST endpoints), 16-stage stuck-job drill-downs, hourly & 6-hour S3 snapshots, and a 3-pass CloudWatch Logs Insights engine",
+            "High keyword density for AWS (CloudWatch Logs Insights, S3, EC2, Cognito, Secrets Manager), Django/DRF, React 19, TypeScript, Recharts, PostgreSQL/MySQL, Gunicorn, Docker, and Jenkins"
         ]
 
         custom_job_match = None

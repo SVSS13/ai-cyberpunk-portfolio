@@ -272,7 +272,7 @@ export default function LiveAtsAuditModal() {
                   AUTHENTICATED CANDIDATE CREDENTIALS • GENUINE CV
                 </div>
                 <div style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                  Target: <strong>{auth?.file_name || 'SVS_Sujal_CV.pdf'}</strong> ({auth?.size_kb || '309.3 KB'} • 1 Page ATS Layout) • Latency: <strong>{auth?.execution_latency_ms || 3.2} ms</strong>
+                  Target: <strong>{auth?.file_name || 'SVS_Sujal_CV.pdf'}</strong> ({auth?.size_kb || '315 KB'} • 1 Page ATS Layout) • Latency: <strong>{auth?.execution_latency_ms || 3.2} ms</strong>
                 </div>
               </div>
             </div>
@@ -999,7 +999,7 @@ export default function LiveAtsAuditModal() {
                   <ul style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', lineHeight: 1.7, paddingLeft: '20px', marginTop: '10px' }}>
                     <li><strong>Single-Column Clean Layout</strong>: 0 multi-column reading order confusion for Workday/Taleo OCR.</li>
                     <li><strong>Standard Section Headings</strong>: Uses universally recognized lexical tokens (Summary, Skills, Experience, Projects, Education).</li>
-                    <li><strong>Quantifiable Production Evidence</strong>: Validates measurable KPIs (e.g. 10-minute intervals, 7.85 CGPA) against passive fluff.</li>
+                    <li><strong>Quantifiable Production Evidence</strong>: Validates measurable KPIs (e.g. 51+ routes / 37 REST endpoints, 100K-event log merging, 7.85 CGPA) against passive fluff.</li>
                     <li><strong>Cryptographic SHA-256 Checksum</strong>: Guarantees that the evaluated PDF exactly matches the file available for download.</li>
                   </ul>
                 </div>

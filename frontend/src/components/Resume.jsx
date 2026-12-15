@@ -15,10 +15,11 @@ const RESUME_VARIANTS = [
     icon: "🌐",
     focusSummary:
       "End-to-end product engineering across React 19 (Vite, TypeScript), Django REST, FastAPI, PostgreSQL/MySQL, Redis, and CI/CD pipelines.",
-    highlightedSkills: ["React.js & Vite", "TypeScript / ES6+", "Django REST", "FastAPI", "PostgreSQL & MySQL", "Docker & CI/CD"],
+    highlightedSkills: ["React.js (React 19) & Vite", "TypeScript / ES6+", "Django & DRF", "FastAPI", "Recharts & SVG", "Docker & CI/CD"],
     keyProof: [
       "Agent Network: FastAPI + React 19 + TS + PostgreSQL 16 + Redis 7 deployed at $0/mo",
-      "ExdionCode: Automated full-stack telemetry dashboards monitoring MySQL + AWS CloudWatch",
+      "Unified Multi-Pipeline Observability Portal: React 19 + Vite 7 + Django 5.2/DRF (51+ routes / 37 REST endpoints) with Recharts LTTB charts & Cognito cookie auth",
+      "Exdion Health: 3-pass adaptive CloudWatch Logs Insights engine & hourly/6-hour S3 trend snapshot schedulers",
       "Portfolio V2: React 19 + Three.js + Django REST + PWA + OTP contact gateway",
     ],
     downloadFilename: "SVS_Sujal_FullStack_CV.pdf",
@@ -29,9 +30,9 @@ const RESUME_VARIANTS = [
     icon: "☁️",
     focusSummary:
       "Resilient backend APIs, scheduled anomaly detection, AWS CloudWatch observability, PostgreSQL/MySQL optimization, Docker, Jenkins, and Linux systems.",
-    highlightedSkills: ["AWS CloudWatch & EC2", "PostgreSQL + pgvector", "Redis Lua Rate Limits", "FastAPI / Django", "Docker & Jenkins", "Linux Bash & Ansible"],
+    highlightedSkills: ["AWS CloudWatch Logs Insights & S3", "Cognito & Secrets Manager", "PostgreSQL + pgvector", "Redis Lua Rate Limits", "FastAPI / Django REST", "Docker, Gunicorn & Jenkins"],
     keyProof: [
-      "Exdion Health: 10-minute automated pipeline anomaly detection & CASH claims assurance",
+      "Exdion Health: DEV/STG/PROD EC2 migration audit, 16-stage stuck-job drill-downs & multi-tenant PostgreSQL (CASH) claims analytics",
       "Agent Network: 8-stage async fan-out funnel, AES-256-GCM cookies, 4.6 ms p50 HNSW search",
       "Certified: TechA Linux Foundation (QR Verified) & Practical Jenkins CI/CD (Infosys Springboard)",
     ],

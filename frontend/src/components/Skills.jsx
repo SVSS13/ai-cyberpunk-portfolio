@@ -4,7 +4,7 @@ const categories = [
   {
     title: "Full-Stack Web & Frontend",
     icon: "🌐",
-    skills: ["React.js", "Vite", "TypeScript", "JavaScript (ES6+)", "HTML5", "CSS3", "Django", "FastAPI", "Node.js", "RESTful APIs", "State Management"],
+    skills: ["React.js (React 19)", "Vite", "TypeScript", "JavaScript (ES6+)", "HTML5", "CSS3", "Django & DRF", "FastAPI", "Node.js", "RESTful APIs", "Recharts & SVG"],
   },
   {
     title: "AI, ML & Computer Vision",
@@ -14,7 +14,7 @@ const categories = [
   {
     title: "Cloud, DevOps & Observability",
     icon: "☁",
-    skills: ["AWS (CloudWatch Logs & Metrics, EC2)", "Docker", "Jenkins", "CI/CD Automation", "Linux/Unix Bash", "Ansible", "Nginx", "Redis", "Cloudflare Pages", "Render", "Telemetry"],
+    skills: ["AWS (CloudWatch Logs Insights & Metrics, S3, EC2, Cognito, Secrets Manager)", "Docker", "Jenkins", "CI/CD Automation", "Linux/Unix Bash", "Gunicorn", "Nginx", "Ansible", "Redis", "Cloudflare Pages", "Render", "Telemetry"],
   },
   {
     title: "Databases & Agile Management",

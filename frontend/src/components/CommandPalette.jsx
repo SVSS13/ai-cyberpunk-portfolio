@@ -25,16 +25,17 @@ import { trackEvent } from "../services/analytics";
 import resumePdf from "../assets/resume.pdf";
 
 const SKILLS_INDEX = [
-  "React.js & Vite",
+  "React.js (React 19) & Vite",
   "TypeScript & JavaScript (ES6+)",
-  "Django & Django REST Framework",
+  "Recharts & SVG Visualizations",
+  "Django & Django REST Framework (DRF)",
   "FastAPI & Python",
-  "PostgreSQL 16 & pgvector HNSW",
-  "Redis 7 & Lua Rate Limiting",
+  "PostgreSQL 16 (Multi-Tenant) & pgvector HNSW",
+  "MySQL (Multi-Schema) & Redis 7",
   "Gemini & Ollama (qwen3:4b) LLM Agents",
   "YOLOv8, OpenCV & MobileNetV2",
-  "AWS CloudWatch Logs & EC2",
-  "Docker, Jenkins & GitHub Actions CI/CD",
+  "AWS CloudWatch Logs Insights, S3, EC2, Cognito & Secrets Manager",
+  "Gunicorn, Nginx, Docker, Jenkins & GitHub Actions CI/CD",
   "Linux / Unix Bash & Ansible",
   "Cloudflare Pages, Vercel & Render",
 ];

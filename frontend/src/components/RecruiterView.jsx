@@ -97,9 +97,9 @@ export default function RecruiterView() {
             Feb 2026 – Present · Bengaluru, India
           </p>
           <ul style={{ paddingLeft: 18, color: "var(--text-secondary)", fontSize: "0.84rem", lineHeight: 1.65, display: "flex", flexDirection: "column", gap: 6 }}>
-            <li><strong>ExdionCode:</strong> Automated MySQL + AWS CloudWatch telemetry dashboards for patient batch workflows.</li>
-            <li><strong>Anomaly Detection:</strong> Scheduled 10-minute health checks flagging stalled ingestion jobs.</li>
-            <li><strong>Stuck Job Trends &amp; CASH:</strong> Pipeline bottleneck diagnostics and PostgreSQL claims telemetry APIs.</li>
+            <li><strong>Observability Portal:</strong> React 19 + Vite 7 / Django 5.2 + DRF (51+ routes, 37 REST endpoints) with Recharts charts, streaming CSV/Excel exports, and AWS Cognito cookie auth.</li>
+            <li><strong>ExdionCode &amp; CASH:</strong> Multi-schema MySQL + multi-tenant PostgreSQL analytics, 16-stage stuck-job drill-downs, and hourly / 6-hour S3 trend snapshots.</li>
+            <li><strong>CloudWatch &amp; Migration:</strong> 3-pass adaptive Logs Insights engine (up to 100K events) and a DEV/STG/PROD EC2 migration &amp; security audit.</li>
           </ul>
         </div>
 
