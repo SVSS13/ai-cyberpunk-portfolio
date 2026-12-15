@@ -16,10 +16,24 @@ function Clock() {
     return () => clearInterval(t);
   }, []);
 
-  const h = time.getHours().toString().padStart(2, "0");
-  const m = time.getMinutes().toString().padStart(2, "0");
-  const s = time.getSeconds().toString().padStart(2, "0");
-  const day = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][time.getDay()];
+  const istParts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata",
+    weekday: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  })
+    .formatToParts(time)
+    .reduce((acc, part) => {
+      if (part.type !== "literal") acc[part.type] = part.value;
+      return acc;
+    }, {});
+
+  const h = istParts.hour === "24" ? "00" : istParts.hour;
+  const m = istParts.minute;
+  const s = istParts.second;
+  const day = istParts.weekday;
 
   return (
     <div>
@@ -36,7 +50,7 @@ function Clock() {
         {h}:{m}:{s}
       </div>
       <div style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginTop: "6px", fontWeight: 600 }}>
-        {day}
+        {day} · IST
       </div>
     </div>
   );

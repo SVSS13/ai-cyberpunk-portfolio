@@ -3,18 +3,28 @@ import API from "../services/api";
 import { trackEvent } from "../services/analytics";
 
 /**
- * Builds a cross-platform-safe timestamped CV filename:
- * SVS_SUJAL_CV_YYYY-MM-DD_HH-mm-ss.pdf
+ * Builds a cross-platform-safe IST (Asia/Kolkata) timestamped CV filename:
+ * SVS_SUJAL_CV_YYYY-MM-DD_HH-mm-ss_IST.pdf
  */
 export function getCvDownloadFilename(date = new Date()) {
-  const pad = (n) => String(n).padStart(2, "0");
-  const yyyy = date.getFullYear();
-  const mm = pad(date.getMonth() + 1);
-  const dd = pad(date.getDate());
-  const hh = pad(date.getHours());
-  const min = pad(date.getMinutes());
-  const ss = pad(date.getSeconds());
-  return `SVS_SUJAL_CV_${yyyy}-${mm}-${dd}_${hh}-${min}-${ss}.pdf`;
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  })
+    .formatToParts(date)
+    .reduce((acc, part) => {
+      if (part.type !== "literal") acc[part.type] = part.value;
+      return acc;
+    }, {});
+
+  const hh = parts.hour === "24" ? "00" : parts.hour;
+  return `SVS_SUJAL_CV_${parts.year}-${parts.month}-${parts.day}_${hh}-${parts.minute}-${parts.second}_IST.pdf`;
 }
 
 export function getCvUrl() {

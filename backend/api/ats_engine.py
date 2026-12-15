@@ -11,9 +11,11 @@ import json
 import time
 import hashlib
 import logging
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from .resume_parser import _get_explicit_resume_text
+
+IST = timezone(timedelta(hours=5, minutes=30))
 
 logger = logging.getLogger(__name__)
 
@@ -382,7 +384,7 @@ def calculate_ats_score(resume_text: str = None, job_description: str = None) ->
                 }
             ],
             "execution_latency_ms": exec_latency_ms,
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(IST).isoformat()
         },
         "category_breakdown": {
             "structure_formatting": {

@@ -19,7 +19,7 @@ import API from "../services/api";
  * Renders verified original academic marksheets & future degree certificates
  * strictly in view-only mode on an HTML5 <canvas> with:
  * - Zero download button / zero "Open in new tab" / zero raw image URL in DOM
- * - Server-baked Pillow diagonal watermark + session ID + UTC timestamp
+ * - Server-baked Pillow diagonal watermark + session ID + IST timestamp
  * - Scoped anti-screenshot & anti-print deterrence (ONLY active while open):
  *   - Blocks right-click, drag, copy, print (@media print blackout)
  *   - Blocks PrintScreen, Ctrl/Cmd+S/P/U/C, F12, DevTools & OS capture hotkeys

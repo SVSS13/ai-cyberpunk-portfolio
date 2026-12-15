@@ -17,11 +17,13 @@ import io
 import logging
 import os
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from django.conf import settings
 from PIL import Image, ImageDraw, ImageFont
+
+IST = timezone(timedelta(hours=5, minutes=30))
 
 logger = logging.getLogger(__name__)
 
@@ -136,11 +138,11 @@ def _load_font(size: int):
 def _bake_watermark(raw_bytes: bytes, slug: str, viewer_fingerprint: str) -> tuple[bytes, int, int, str, str]:
     """
     Open the original document image in memory, bake a repeating diagonal
-    anti-forgery watermark plus unique UTC session stamp directly into the
+    anti-forgery watermark plus unique IST session stamp directly into the
     pixels, and return compressed WebP bytes.
     """
-    now_utc = datetime.now(timezone.utc)
-    timestamp_str = now_utc.strftime("%Y-%m-%d %H:%M UTC")
+    now_ist = datetime.now(IST)
+    timestamp_str = now_ist.strftime("%Y-%m-%d %H:%M IST")
     watermark_id = hashlib.sha256(
         f"{slug}:{viewer_fingerprint}:{int(time.time())}".encode("utf-8")
     ).hexdigest()[:8].upper()
