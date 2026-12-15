@@ -1,0 +1,254 @@
+"""
+Protected View-Only Academic Credentials Loader & Server-Side Watermarking Engine.
+
+Reads original marksheets and future degree certificates strictly from private
+runtime storage (Render Secret Files at /etc/secrets/ or local gitignored
+backend/private_credentials/) — NEVER committed to GitHub and NEVER exposed
+under static/ or media/.
+
+Every view request bakes an anti-forgery diagonal watermark and timestamp into
+the image pixels server-side using Pillow before returning an inline payload
+for HTML5 <canvas> rendering.
+"""
+
+import base64
+import hashlib
+import io
+import logging
+import os
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+from django.conf import settings
+from PIL import Image, ImageDraw, ImageFont
+
+logger = logging.getLogger(__name__)
+
+# Registry of supported academic credentials.
+# Adding btech_degree.b64 to Render Secret Files later automatically unlocks
+# the B.Tech Degree card with zero code changes.
+ACADEMIC_DOCUMENTS = {
+    "btech-degree": {
+        "slug": "btech-degree",
+        "stem": "btech_degree",
+        "env_key": "ACADEMIC_CRED_BTECH_DEGREE_B64",
+        "title": "B.Tech in Computer Science & Engineering — Degree Certificate",
+        "short_label": "Original B.Tech Degree",
+        "issuer": "Dayananda Sagar University (DSU), Bengaluru",
+        "year": "2022 – Oct 2026 (Grad: Oct 28)",
+        "score": "CGPA: 7.85",
+        "coming_soon_note": "Original degree certificate will be unlocked after graduation (Oct 28, 2026).",
+    },
+    "class-12": {
+        "slug": "class-12",
+        "stem": "class12_marksheet",
+        "env_key": "ACADEMIC_CRED_CLASS12_B64",
+        "title": "Class XII (II PUC) — Official Pre-University Marks Certificate",
+        "short_label": "Original Class XII Marksheet",
+        "issuer": "Government of Karnataka — Dept. of Pre-University Education",
+        "year": "April 2022 · Narayana PU College, Bengaluru",
+        "score": "474 / 600 (79% · First Class)",
+        "coming_soon_note": "Verified Karnataka II PUC original certificate.",
+    },
+    "class-10": {
+        "slug": "class-10",
+        "stem": "class10_marksheet",
+        "env_key": "ACADEMIC_CRED_CLASS10_B64",
+        "title": "Class X (CBSE) — Official Marks Statement cum Certificate",
+        "short_label": "Original Class X Marksheet",
+        "issuer": "Central Board of Secondary Education (CBSE), Delhi",
+        "year": "2020 · The Aditya Birla Public School, Adityanagar",
+        "score": "72% (Pass)",
+        "coming_soon_note": "Verified CBSE Class X original certificate.",
+    },
+}
+
+SUPPORTED_EXTENSIONS = (".b64", ".webp", ".jpg", ".jpeg", ".png")
+
+
+def _candidate_directories() -> list[Path]:
+    """Return ordered list of private directories to search for secret files."""
+    dirs: list[Path] = []
+    custom_dir = os.getenv("ACADEMIC_CREDENTIALS_DIR", "").strip()
+    if custom_dir:
+        dirs.append(Path(custom_dir))
+
+    # Render Secret Files default mount directory
+    dirs.append(Path("/etc/secrets"))
+
+    # Local gitignored development vault
+    dirs.append(Path(settings.BASE_DIR) / "private_credentials")
+    return dirs
+
+
+def _locate_document_source(meta: dict) -> tuple[str, str | Path] | None:
+    """Locate a private credential in secret files or env var without exposing paths."""
+    stem = meta["stem"]
+    for directory in _candidate_directories():
+        if not directory.is_dir():
+            continue
+        for ext in SUPPORTED_EXTENSIONS:
+            candidate = directory / f"{stem}{ext}"
+            if candidate.is_file() and candidate.stat().st_size > 0:
+                return ("file", candidate)
+
+    env_val = os.getenv(meta["env_key"], "").strip()
+    if env_val:
+        return ("env", env_val)
+
+    return None
+
+
+def _load_raw_image_bytes(source_type: str, source_value: str | Path) -> bytes:
+    """Decode raw image bytes from either a .b64 secret file, raw image file, or env var."""
+    if source_type == "env":
+        return base64.b64decode("".join(str(source_value).split()))
+
+    path = Path(source_value)
+    if path.suffix.lower() == ".b64":
+        raw_text = path.read_text(encoding="utf-8")
+        cleaned = "".join(raw_text.split())
+        return base64.b64decode(cleaned)
+
+    return path.read_bytes()
+
+
+def _load_font(size: int):
+    """Load a crisp scalable font with safe fallback across minimal Linux containers."""
+    for font_path in (
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+    ):
+        if os.path.isfile(font_path):
+            try:
+                return ImageFont.truetype(font_path, size=size)
+            except Exception:
+                pass
+    try:
+        return ImageFont.load_default(size=size)
+    except TypeError:
+        return ImageFont.load_default()
+
+
+def _bake_watermark(raw_bytes: bytes, slug: str, viewer_fingerprint: str) -> tuple[bytes, int, int, str, str]:
+    """
+    Open the original document image in memory, bake a repeating diagonal
+    anti-forgery watermark plus unique UTC session stamp directly into the
+    pixels, and return compressed WebP bytes.
+    """
+    now_utc = datetime.now(timezone.utc)
+    timestamp_str = now_utc.strftime("%Y-%m-%d %H:%M UTC")
+    watermark_id = hashlib.sha256(
+        f"{slug}:{viewer_fingerprint}:{int(time.time())}".encode("utf-8")
+    ).hexdigest()[:8].upper()
+
+    with Image.open(io.BytesIO(raw_bytes)) as src:
+        base = src.convert("RGBA")
+
+    w, h = base.size
+
+    # Build oversized transparent watermark layer, then rotate -32 deg and crop to base size
+    diag = int((w**2 + h**2) ** 0.5) + 200
+    wm_layer = Image.new("RGBA", (diag, diag), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(wm_layer)
+
+    font_size = max(18, int(w * 0.022))
+    font = _load_font(font_size)
+    wm_text = f"VERIFIED ORIGINAL  •  S V S SUJAL  •  SUJALSVS.IN  •  VIEW ONLY (#{watermark_id})"
+
+    bbox = draw.textbbox((0, 0), wm_text, font=font)
+    text_w = (bbox[2] - bbox[0]) + 110
+    text_h = (bbox[3] - bbox[1]) + 135
+
+    row_idx = 0
+    y = 0
+    while y < diag:
+        x_offset = (row_idx % 2) * (text_w // 2)
+        x = -x_offset
+        while x < diag:
+            # Subtle light outline + crimson tint so watermark stays visible on both light & dark ink
+            draw.text((x + 1, y + 1), wm_text, font=font, fill=(255, 255, 255, 58))
+            draw.text((x, y), wm_text, font=font, fill=(165, 20, 42, 62))
+            x += text_w
+        y += text_h
+        row_idx += 1
+
+    rotated = wm_layer.rotate(32, resample=Image.Resampling.BICUBIC, expand=False)
+    left = (rotated.width - w) // 2
+    top = (rotated.height - h) // 2
+    cropped_wm = rotated.crop((left, top, left + w, top + h))
+
+    composed = Image.alpha_composite(base, cropped_wm)
+
+    # Add a slim bottom verification ribbon directly into the image
+    ribbon_h = max(32, int(h * 0.026))
+    ribbon_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    rdraw = ImageDraw.Draw(ribbon_layer)
+    rdraw.rectangle([(0, h - ribbon_h), (w, h)], fill=(12, 4, 8, 215))
+    ribbon_font = _load_font(max(12, int(ribbon_h * 0.36)))
+    ribbon_text = f"PROTECTED VIEW-ONLY  |  S V S SUJAL  |  SUJALSVS.IN  |  {timestamp_str}  |  #{watermark_id}"
+    rb = rdraw.textbbox((0, 0), ribbon_text, font=ribbon_font)
+    rx = max(12, (w - (rb[2] - rb[0])) // 2)
+    ry = h - ribbon_h + max(4, (ribbon_h - (rb[3] - rb[1])) // 2 - 2)
+    rdraw.text((rx, ry), ribbon_text, font=ribbon_font, fill=(255, 215, 160, 235))
+
+    final_img = Image.alpha_composite(composed, ribbon_layer).convert("RGB")
+    out = io.BytesIO()
+    final_img.save(out, format="WEBP", quality=80, method=4)
+    return out.getvalue(), w, h, watermark_id, timestamp_str
+
+
+def get_academic_documents_status() -> dict:
+    """Return availability status and public metadata for all academic credentials."""
+    documents = {}
+    for slug, meta in ACADEMIC_DOCUMENTS.items():
+        available = _locate_document_source(meta) is not None
+        documents[slug] = {
+            "slug": slug,
+            "available": available,
+            "title": meta["title"],
+            "short_label": meta["short_label"],
+            "issuer": meta["issuer"],
+            "year": meta["year"],
+            "score": meta["score"],
+            "coming_soon_note": meta["coming_soon_note"],
+        }
+    return documents
+
+
+def get_watermarked_academic_document(slug: str, viewer_fingerprint: str = "anon") -> dict | None:
+    """
+    Load and watermark a protected academic document by slug.
+    Returns None if slug is unknown or secret file is not configured yet.
+    """
+    meta = ACADEMIC_DOCUMENTS.get(slug)
+    if not meta:
+        return None
+
+    located = _locate_document_source(meta)
+    if not located:
+        return None
+
+    source_type, source_value = located
+    raw_bytes = _load_raw_image_bytes(source_type, source_value)
+    wm_bytes, width, height, watermark_id, timestamp_str = _bake_watermark(
+        raw_bytes, slug, viewer_fingerprint
+    )
+
+    return {
+        "slug": slug,
+        "title": meta["title"],
+        "short_label": meta["short_label"],
+        "issuer": meta["issuer"],
+        "year": meta["year"],
+        "score": meta["score"],
+        "mime_type": "image/webp",
+        "width": width,
+        "height": height,
+        "watermark_id": watermark_id,
+        "viewed_at": timestamp_str,
+        "image_b64": base64.b64encode(wm_bytes).decode("ascii"),
+    }

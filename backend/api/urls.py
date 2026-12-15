@@ -18,6 +18,8 @@ from .views import (
     v1_github_dashboard,
     v1_analytics_event,
     v1_analytics_dashboard,
+    academic_credentials_status,
+    academic_credential_view,
 )
 
 urlpatterns = [
@@ -50,4 +52,10 @@ urlpatterns = [
     path('v1/contact/verify-and-send/', contact_verify_and_send),
     path('v1/analytics/event/', v1_analytics_event),
     path('v1/analytics/dashboard/', v1_analytics_dashboard),
+
+    # Protected View-Only Academic Credentials (Render Secret Files / Local Private Vault)
+    path('credentials/academic/status/', academic_credentials_status),
+    path('credentials/academic/<slug:slug>/view/', academic_credential_view),
+    path('v1/credentials/academic/status/', academic_credentials_status),
+    path('v1/credentials/academic/<slug:slug>/view/', academic_credential_view),
 ]

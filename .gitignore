@@ -88,6 +88,9 @@ backend/.env
 # Secret files
 secret.key
 secrets.json
+backend/private_credentials/
+private_credentials/
+*.b64
 
 # =========================================
 # IDE / EDITOR

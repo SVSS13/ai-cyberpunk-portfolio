@@ -1,12 +1,17 @@
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useFileInspector } from "../context/FileInspectorContext";
-import { FaShieldAlt, FaCheckCircle, FaQrcode, FaFilePdf, FaExternalLinkAlt } from "react-icons/fa";
+import { FaShieldAlt, FaCheckCircle, FaQrcode, FaFilePdf, FaExternalLinkAlt, FaLock, FaEye } from "react-icons/fa";
+import API from "../services/api";
+import ProtectedDocumentModal from "./ProtectedDocumentModal";
 import dsuLogo from "../assets/dsu_logo.png";
 import narayanaLogo from "../assets/narayana_logo.png";
 import adityaBirlaLogo from "../assets/aditya_birla_logo.png";
 
 const education = [
   {
+    docSlug: "btech-degree",
+    docLabel: "Original B.Tech Degree",
     logo: dsuLogo,
     title: "B.Tech in Computer Science & Engineering",
     institute: "Dayananda Sagar University",
@@ -17,6 +22,8 @@ const education = [
     current: true,
   },
   {
+    docSlug: "class-12",
+    docLabel: "Original Class XII Marksheet",
     logo: narayanaLogo,
     title: "Class XII — Senior Secondary (State Board)",
     institute: "The Narayana Institutions",
@@ -27,6 +34,8 @@ const education = [
     current: false,
   },
   {
+    docSlug: "class-10",
+    docLabel: "Original Class X Marksheet",
     logo: adityaBirlaLogo,
     title: "Class X — Secondary School (CBSE)",
     institute: "Aditya Birla Public School",
@@ -99,6 +108,36 @@ const VP = { once: true, amount: 0.05 };
 
 export default function Education() {
   const { openAtsModal, openCertModal } = useFileInspector();
+  const [selectedDoc, setSelectedDoc] = useState(null);
+  const [docAvailability, setDocAvailability] = useState({
+    "class-12": true,
+    "class-10": true,
+    "btech-degree": false,
+  });
+
+  useEffect(() => {
+    let active = true;
+    API.get("credentials/academic/status/")
+      .then((res) => {
+        if (!active || !res.data?.documents) return;
+        const docs = res.data.documents;
+        setDocAvailability({
+          "btech-degree": Boolean(docs["btech-degree"]?.available),
+          "class-12": Boolean(docs["class-12"]?.available),
+          "class-10": Boolean(docs["class-10"]?.available),
+        });
+      })
+      .catch(() => {
+        // Keep optimistic defaults for Class X & XII while backend wakes up
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleOpenAcademicDoc = (edu) => {
+    setSelectedDoc(edu);
+  };
 
   return (
     <section id="education" className="section">
@@ -119,6 +158,9 @@ export default function Education() {
       >
         Education & <span className="neon-gold">Certifications</span>
       </motion.h2>
+      <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", marginBottom: "22px", marginTop: "-8px" }}>
+        Click any institution card with the <span style={{ color: "var(--gold)", fontWeight: 700 }}>Verified Original</span> badge to inspect the official certificate in protected view-only mode (downloads &amp; screenshots disabled).
+      </p>
 
       {/* Timeline */}
       <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: "var(--gap)", marginBottom: "40px" }}>
@@ -133,77 +175,165 @@ export default function Education() {
           boxShadow: "0 0 8px rgba(204,34,51,0.4)",
         }} />
 
-        {education.map((edu, i) => (
-          <motion.div
-            key={edu.title}
-            className="glass-card"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={VP}
-            transition={{ duration: 0.5, delay: i * 0.1 }}
-            style={{ marginLeft: "52px", position: "relative" }}
-          >
-            {/* Timeline dot */}
-            <div style={{
-              position: "absolute",
-              left: "-39px",
-              top: "24px",
-              width: "14px",
-              height: "14px",
-              borderRadius: "50%",
-              background: edu.current ? "var(--sakura)" : "var(--crimson)",
-              border: `3px solid ${edu.current ? "rgba(255,183,197,0.4)" : "var(--bg)"}`,
-              boxShadow: edu.current ? "0 0 12px rgba(255,183,197,0.6)" : "none",
-            }} />
-
-            <div style={{ display: "flex", gap: "16px", alignItems: "flex-start", flexWrap: "wrap" }}>
-              {/* Institutional Logo */}
+        {education.map((edu, i) => {
+          const isDocAvailable = Boolean(docAvailability[edu.docSlug]);
+          return (
+            <motion.div
+              key={edu.title}
+              className="glass-card"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              whileHover={{ y: -2, borderColor: isDocAvailable ? "rgba(212, 175, 55, 0.55)" : "rgba(255, 183, 197, 0.35)" }}
+              whileTap={{ scale: 0.995 }}
+              viewport={VP}
+              transition={{ duration: 0.4, delay: i * 0.08 }}
+              onClick={() => handleOpenAcademicDoc(edu)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  handleOpenAcademicDoc(edu);
+                }
+              }}
+              aria-label={
+                isDocAvailable
+                  ? `View protected ${edu.docLabel} for ${edu.institute}`
+                  : `${edu.title} — ${edu.institute}`
+              }
+              style={{
+                marginLeft: "52px",
+                position: "relative",
+                cursor: "pointer",
+                borderColor: isDocAvailable ? "rgba(212, 175, 55, 0.28)" : undefined,
+              }}
+            >
+              {/* Timeline dot */}
               <div style={{
-                width: "56px",
-                height: "56px",
-                borderRadius: "12px",
-                background: "rgba(255, 255, 255, 0.06)",
-                border: "1px solid var(--glass-border)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                padding: "6px",
-                flexShrink: 0,
-                boxShadow: "0 4px 16px rgba(0,0,0,0.4)",
-              }}>
-                <img
-                  src={edu.logo}
-                  alt={edu.institute}
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "contain",
-                    borderRadius: "6px",
-                  }}
-                />
-              </div>
+                position: "absolute",
+                left: "-39px",
+                top: "24px",
+                width: "14px",
+                height: "14px",
+                borderRadius: "50%",
+                background: edu.current ? "var(--sakura)" : "var(--crimson)",
+                border: `3px solid ${edu.current ? "rgba(255,183,197,0.4)" : "var(--bg)"}`,
+                boxShadow: edu.current ? "0 0 12px rgba(255,183,197,0.6)" : "none",
+              }} />
 
-              <div style={{ flex: 1, minWidth: "240px" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "8px", marginBottom: "4px" }}>
-                  <h3 style={{ fontSize: "1rem", fontWeight: 700, color: "var(--text-primary)" }}>{edu.title}</h3>
-                  {edu.current && (
-                    <span className="badge badge-green" style={{ fontSize: "0.7rem" }}>Current (Grad: Oct 2026)</span>
+              <div style={{ display: "flex", gap: "16px", alignItems: "flex-start", flexWrap: "wrap" }}>
+                {/* Institutional Logo */}
+                <div style={{
+                  width: "56px",
+                  height: "56px",
+                  borderRadius: "12px",
+                  background: "rgba(255, 255, 255, 0.06)",
+                  border: isDocAvailable ? "1px solid rgba(212, 175, 55, 0.45)" : "1px solid var(--glass-border)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  padding: "6px",
+                  flexShrink: 0,
+                  boxShadow: isDocAvailable ? "0 4px 18px rgba(212, 175, 55, 0.16)" : "0 4px 16px rgba(0,0,0,0.4)",
+                  position: "relative",
+                }}>
+                  <img
+                    src={edu.logo}
+                    alt={edu.institute}
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "contain",
+                      borderRadius: "6px",
+                    }}
+                  />
+                  {isDocAvailable && (
+                    <span
+                      title="Protected original certificate attached"
+                      style={{
+                        position: "absolute",
+                        bottom: -6,
+                        right: -6,
+                        width: 20,
+                        height: 20,
+                        borderRadius: "50%",
+                        background: "linear-gradient(135deg, #FFD700, #C99700)",
+                        color: "#12060a",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontSize: "0.58rem",
+                        border: "2px solid #12060a",
+                        boxShadow: "0 2px 8px rgba(0,0,0,0.6)",
+                      }}
+                    >
+                      <FaLock />
+                    </span>
                   )}
                 </div>
-                <p style={{ fontSize: "0.85rem", color: "var(--sakura)", fontWeight: 600, marginBottom: "8px" }}>
-                  {edu.institute} <span style={{ color: "var(--text-muted)", fontSize: "0.78rem" }}>· {edu.location}</span>
-                </p>
-                <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)", lineHeight: 1.7, marginBottom: "14px" }}>
-                  {edu.description}
-                </p>
-                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-                  <span className="tag">{edu.duration}</span>
-                  <span className="tag tag-gold">{edu.score}</span>
+
+                <div style={{ flex: 1, minWidth: "240px" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "8px", marginBottom: "4px" }}>
+                    <h3 style={{ fontSize: "1rem", fontWeight: 700, color: "var(--text-primary)" }}>{edu.title}</h3>
+                    {edu.current && (
+                      <span className="badge badge-green" style={{ fontSize: "0.7rem" }}>Current (Grad: Oct 2026)</span>
+                    )}
+                  </div>
+                  <p style={{ fontSize: "0.85rem", color: "var(--sakura)", fontWeight: 600, marginBottom: "8px" }}>
+                    {edu.institute} <span style={{ color: "var(--text-muted)", fontSize: "0.78rem" }}>· {edu.location}</span>
+                  </p>
+                  <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)", lineHeight: 1.7, marginBottom: "14px" }}>
+                    {edu.description}
+                  </p>
+                  <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between" }}>
+                    <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                      <span className="tag">{edu.duration}</span>
+                      <span className="tag tag-gold">{edu.score}</span>
+                    </div>
+                    {isDocAvailable ? (
+                      <span
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "6px",
+                          fontSize: "0.73rem",
+                          fontWeight: 700,
+                          color: "#FFD700",
+                          background: "rgba(255, 215, 0, 0.1)",
+                          border: "1px solid rgba(255, 215, 0, 0.36)",
+                          borderRadius: "8px",
+                          padding: "4px 11px",
+                        }}
+                      >
+                        <FaLock style={{ fontSize: "0.66rem" }} />
+                        <span>View Verified Original</span>
+                        <FaEye style={{ fontSize: "0.72rem", opacity: 0.9 }} />
+                      </span>
+                    ) : (
+                      <span
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "6px",
+                          fontSize: "0.71rem",
+                          fontWeight: 600,
+                          color: "var(--text-muted)",
+                          background: "rgba(255, 255, 255, 0.04)",
+                          border: "1px dashed rgba(255, 183, 197, 0.22)",
+                          borderRadius: "8px",
+                          padding: "4px 10px",
+                        }}
+                      >
+                        <FaShieldAlt style={{ fontSize: "0.66rem", color: "var(--sakura)" }} />
+                        <span>Original Degree Vault · Pending Graduation</span>
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          </motion.div>
-        ))}
+            </motion.div>
+          );
+        })}
       </div>
 
       {/* Verified Certifications Grid */}
@@ -398,6 +528,11 @@ export default function Education() {
           ))}
         </div>
       </motion.div>
+
+      <ProtectedDocumentModal
+        docItem={selectedDoc}
+        onClose={() => setSelectedDoc(null)}
+      />
     </section>
   );
 }

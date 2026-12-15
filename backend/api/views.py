@@ -699,3 +699,81 @@ def v1_analytics_dashboard(request):
     })
 
 
+# =========================
+# PROTECTED VIEW-ONLY ACADEMIC CREDENTIALS
+# =========================
+_ACADEMIC_VIEW_RATE_LIMIT = {}
+_ACADEMIC_VIEW_MAX_PER_MIN = 20
+
+
+def _academic_rate_limited(client_ip: str) -> bool:
+    import time
+    now = time.time()
+    window = [t for t in _ACADEMIC_VIEW_RATE_LIMIT.get(client_ip, []) if now - t < 60]
+    if len(window) >= _ACADEMIC_VIEW_MAX_PER_MIN:
+        _ACADEMIC_VIEW_RATE_LIMIT[client_ip] = window
+        return True
+    window.append(now)
+    _ACADEMIC_VIEW_RATE_LIMIT[client_ip] = window
+    return False
+
+
+@api_view(['GET'])
+def academic_credentials_status(request):
+    """Return availability status and public metadata for academic credentials."""
+    from .academic_credentials import get_academic_documents_status
+
+    response = Response({"documents": get_academic_documents_status()})
+    response["Cache-Control"] = "no-store, private"
+    return response
+
+
+@api_view(['POST'])
+def academic_credential_view(request, slug):
+    """
+    Return a server-watermarked, view-only canvas payload for an academic
+    marksheet or degree certificate loaded strictly from private runtime secrets.
+    """
+    from .academic_credentials import ACADEMIC_DOCUMENTS, get_watermarked_academic_document
+
+    client_ip = (
+        request.META.get('HTTP_X_FORWARDED_FOR', '').split(',')[0].strip()
+        or request.META.get('REMOTE_ADDR', 'unknown')
+    )
+    if _academic_rate_limited(client_ip):
+        return Response(
+            {"error": "Too many document view requests. Please wait a minute and try again."},
+            status=429,
+        )
+
+    if slug not in ACADEMIC_DOCUMENTS:
+        return Response({"error": "Document not found."}, status=404)
+
+    try:
+        ua = request.META.get("HTTP_USER_AGENT", "")[:80]
+        payload = get_watermarked_academic_document(slug, viewer_fingerprint=f"{client_ip}:{ua}")
+        if not payload:
+            meta = ACADEMIC_DOCUMENTS[slug]
+            return Response(
+                {
+                    "error": "Document not yet published.",
+                    "available": False,
+                    "coming_soon_note": meta["coming_soon_note"],
+                },
+                status=404,
+            )
+
+        response = Response(payload)
+        response["Cache-Control"] = "no-store, no-cache, must-revalidate, private, max-age=0"
+        response["Pragma"] = "no-cache"
+        response["Expires"] = "0"
+        response["X-Robots-Tag"] = "noindex, nofollow, noarchive"
+        response["Content-Disposition"] = "inline"
+        response["X-Content-Type-Options"] = "nosniff"
+        return response
+    except Exception as err:
+        logger.error("Protected academic credential render error (%s): %s", slug, err)
+        return Response({"error": "Unable to render protected document right now."}, status=500)
+
+
+

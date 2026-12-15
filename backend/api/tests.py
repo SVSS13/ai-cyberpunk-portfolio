@@ -286,4 +286,45 @@ class ApiEndpointsTestCase(TestCase):
         self.assertEqual(len(res.data["links"]), 1)
         self.assertEqual(res.data["links"][0]["url"], "/projects/agent-network")
 
+    def test_academic_credentials_status_and_watermarked_view(self):
+        """Verify protected academic credentials status & server-watermarked view endpoint."""
+        import base64
+        import io
+        import tempfile
+        from pathlib import Path
+        from PIL import Image
+
+        # Build a synthetic test image in a temp secret directory (no real PII needed)
+        with tempfile.TemporaryDirectory() as tmpdir:
+            buf = io.BytesIO()
+            Image.new("RGB", (600, 800), color=(240, 235, 220)).save(buf, format="WEBP")
+            (Path(tmpdir) / "class10_marksheet.b64").write_text(
+                base64.b64encode(buf.getvalue()).decode("ascii"),
+                encoding="utf-8",
+            )
+
+            with patch.dict("os.environ", {"ACADEMIC_CREDENTIALS_DIR": tmpdir}):
+                status_res = self.client.get('/api/credentials/academic/status/')
+                self.assertEqual(status_res.status_code, status.HTTP_200_OK)
+                docs = status_res.data["documents"]
+                self.assertTrue(docs["class-10"]["available"])
+                self.assertIn("btech-degree", docs)
+
+                # View endpoint returns watermarked WebP payload with strict no-store headers
+                view_res = self.client.post('/api/credentials/academic/class-10/view/')
+                self.assertEqual(view_res.status_code, status.HTTP_200_OK)
+                self.assertEqual(view_res.data["mime_type"], "image/webp")
+                self.assertTrue(len(view_res.data["image_b64"]) > 100)
+                self.assertIn("no-store", view_res["Cache-Control"])
+                self.assertIn("noindex", view_res["X-Robots-Tag"])
+
+                # GET must be rejected (POST-only view)
+                get_res = self.client.get('/api/credentials/academic/class-10/view/')
+                self.assertEqual(get_res.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
+
+                # Unknown slug returns 404
+                bad_res = self.client.post('/api/credentials/academic/unknown-doc/view/')
+                self.assertEqual(bad_res.status_code, status.HTTP_404_NOT_FOUND)
+
+
 
